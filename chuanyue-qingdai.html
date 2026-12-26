@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>穿越清代臺灣</title>
+<meta name="claude:search" content="穿越到清帝國時期臺灣的線上角色扮演闖關遊戲，涵蓋課本 3-1 移民開墾與 3-2 開港通商。玩家選職業、打 8 個副本和最終魔王，答對發動攻擊、答錯會受傷，陣亡要查課本填關鍵字才能復活。有等級、經驗值、連擊、成就、卡牌收集與段位結算，地圖上還有翻牌記憶、商船裝貨、英雄快閃三個支線小遊戲，老師可設定遊戲時間。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120a0d;--p:#21121a;--p2:#2c1822;--ln:#4b2c37;--ink:#f4eadf;--dim:#bba89c;--jade:#3fd1a0;--gold:#e8b74e;--red:#ef5141;--blue:#62aefc;--pur:#b585ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#3a1420 0%,var(--bg) 60%);background-attachment:fixed;color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+h1,h2,h3{font-family:"Noto Serif TC",serif;margin:0;line-height:1.1}
+#app{max-width:980px;margin:0 auto;padding:12px 14px 40px;min-height:100%}
+.pan{background:linear-gradient(180deg,var(--p2),var(--p));border:1px solid var(--ln);border-radius:18px;padding:16px}
+.pri{background:linear-gradient(180deg,#f2c766,#c98d23);color:#2a1606;font-weight:900;padding:12px 22px;font-size:18px;box-shadow:0 4px 0 #7a5310}
+.pri:active{transform:translateY(2px);box-shadow:0 2px 0 #7a5310}
+.sec{background:#3a2330;border:1px solid var(--ln);padding:10px 16px}
+.dim{color:var(--dim)}
+.sm{font-size:14px}
+/* HUD */
+.hud{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:rgba(18,10,13,.92);backdrop-filter:blur(6px);border:1px solid var(--ln);border-radius:16px;padding:8px 12px;margin-bottom:12px}
+.ava{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font:900 24px "Noto Serif TC",serif;background:linear-gradient(135deg,#5b2333,#2a1018);border:2px solid var(--gold);position:relative}
+.ava i{position:absolute;bottom:-8px;right:-8px;font:700 11px "Noto Sans TC";font-style:normal;background:var(--gold);color:#2a1606;border-radius:8px;padding:0 5px}
+.bars{display:grid;gap:4px}
+.bar{height:12px;border-radius:6px;background:#3b2029;overflow:hidden;position:relative}
+.bar b{display:block;height:100%;border-radius:6px;transition:width .4s}
+.bar.hp b{background:linear-gradient(90deg,#c2261b,#ff6a4d)}
+.bar.xp b{background:linear-gradient(90deg,#2f8fd6,#7ad0ff)}
+.bar span{position:absolute;inset:0;font-size:10px;line-height:12px;text-align:center;font-weight:700}
+.meta{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.meta b{color:var(--ink)}
+.clock{font:900 22px "Noto Sans TC";font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:10px;background:#2b1720;border:1px solid var(--ln);text-align:center}
+.clock small{display:block;font-size:10px;font-weight:400;color:var(--dim)}
+.clock.low{color:#fff;background:#8a1c14;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(239,81,65,.25)}}
+/* login */
+.hero{display:grid;gap:14px;text-align:center;padding:24px 4px}
+.hero h1{font-size:clamp(32px,7vw,52px);color:var(--gold);text-shadow:0 0 24px rgba(232,183,78,.35)}
+.portal{width:min(260px,60vw);aspect-ratio:1;margin:0 auto}
+.cls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cls button{background:#2b1720;border:2px solid var(--ln);padding:12px 8px;display:grid;gap:4px;justify-items:center;text-align:center}
+.cls button[aria-pressed=true]{border-color:var(--gold);background:#3d2215;box-shadow:0 0 18px rgba(232,183,78,.3)}
+.cls .g{font:900 30px "Noto Serif TC",serif;color:var(--gold)}
+.fld{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fld label{display:grid;gap:4px;text-align:start;font-size:14px;color:var(--dim)}
+.fld input,.fld select{font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:#170c11;min-height:44px}
+/* map */
+.map{display:grid;gap:10px}
+.ch{font:700 14px "Noto Sans TC";color:var(--gold);margin:8px 2px 0}
+.node{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:start;background:#24131a;border:1px solid var(--ln);padding:10px 14px;border-radius:16px}
+.node .r{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:900 26px "Noto Serif TC",serif;border:2px solid currentColor}
+.node.done{opacity:.75}
+.node.now{border-color:var(--gold);box-shadow:0 0 0 2px rgba(232,183,78,.25),0 0 24px rgba(232,183,78,.2);animation:glow 2s infinite}
+@keyframes spk{50%{box-shadow:0 0 4px rgba(122,208,255,.2)}}
+.hot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;margin:10px 0}
+.skill{position:relative;overflow:hidden;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;text-align:start;background:#1d1218;border:2px solid var(--ln);padding:10px 12px}
+.skill::before{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--f);background:linear-gradient(90deg,rgba(122,208,255,.10),rgba(122,208,255,.30));transition:width .4s}
+.skill>*{position:relative}
+.skill .g{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:#46283a;font:900 22px "Noto Serif TC",serif;color:var(--gold)}
+.skill small{display:block;font-size:13px;color:var(--dim)}
+.skill.rdy{border-color:#7ad0ff;box-shadow:0 0 16px rgba(122,208,255,.55);animation:spk 1.2s infinite;cursor:pointer}
+.skill.on{border-color:var(--jade)}
+.skill:disabled{opacity:1;cursor:default}
+.log{background:#120a0d;border:1px solid var(--ln);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.55;display:grid;align-content:end;min-height:66px;color:#d9cbbf}
+.log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log .hd{color:#7ad0ff;font-weight:700}
+.ops button.el{opacity:.3;text-decoration:line-through}
+.cls .rl{font-size:12px;color:#7ad0ff}
+.cls .ps{font-size:13px;color:var(--dim)}
+.cls .sk{font-size:13px;color:var(--ink);background:#1d1218;border-radius:8px;padding:4px 6px;line-height:1.4}
+@keyframes glow{50%{box-shadow:0 0 0 2px rgba(232,183,78,.45),0 0 34px rgba(232,183,78,.35)}}
+.node.lock{filter:grayscale(1);opacity:.5}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:#3a2330;white-space:nowrap}
+/* battle */
+.arena{position:relative;height:clamp(190px,34vh,320px);border-radius:20px;overflow:hidden;border:1px solid var(--ln);margin-bottom:12px;background:radial-gradient(70% 90% at 50% 100%,var(--hc,#4a1828) 0%,#140a0e 75%)}
+.arena .ttl{position:absolute;left:14px;top:10px;font:900 20px "Noto Serif TC",serif}
+.arena .ttl small{display:block;font:400 13px "Noto Sans TC";color:var(--dim)}
+.ehp{position:absolute;right:14px;top:14px;display:flex;gap:5px}
+.ehp i{width:26px;height:10px;border-radius:4px;background:var(--red);box-shadow:0 0 8px var(--red)}
+.ehp i.x{background:#3b2029;box-shadow:none}
+.mon{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);width:min(170px,40vw);aspect-ratio:1;animation:float 3s ease-in-out infinite}
+.mon.hit{animation:hit .45s}
+.mon.die{animation:die .8s forwards}
+@keyframes float{50%{transform:translate(-50%,-56%)}}
+@keyframes hit{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-44%,-50%) scale(.94);filter:brightness(2.4)}60%{transform:translate(-55%,-50%)}}
+@keyframes die{to{transform:translate(-50%,-50%) scale(1.6);opacity:0;filter:brightness(3) blur(4px)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.flt{position:absolute;left:50%;top:40%;font:900 34px "Noto Sans TC";pointer-events:none;animation:up 1s forwards;text-shadow:0 2px 0 #000,0 0 16px currentColor;white-space:nowrap}
+@keyframes up{from{transform:translate(-50%,0) scale(.6);opacity:0}20%{transform:translate(-50%,-10px) scale(1.15);opacity:1}to{transform:translate(-50%,-70px);opacity:0}}
+.combo{position:absolute;left:14px;bottom:10px;font:900 22px "Noto Sans TC";color:var(--gold);text-shadow:0 0 12px rgba(232,183,78,.7)}
+.qbox{display:grid;gap:12px}
+.qt{font-size:clamp(18px,2.6vw,22px);font-weight:700;line-height:1.45}
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ops button{background:#2b1720;border:2px solid var(--ln);padding:12px 14px;text-align:start;font-size:17px;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:center;min-height:64px}
+.ops button span:first-child{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:#46283a;font-weight:900;color:var(--gold)}
+@media(hover:hover) and (pointer:fine){.ops button:hover:not(:disabled){border-color:var(--gold)}}
+.ops button.ok{border-color:var(--jade);background:#14382c}
+.ops button.ng{border-color:var(--red);background:#4a1612}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.stun{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(80,0,0,.35);pointer-events:all}
+.stun div{background:#2a0c0c;border:2px solid var(--red);border-radius:16px;padding:16px 22px;text-align:center;font-weight:700;max-width:min(92vw,560px)}
+.stun .oq,.oopsb{font-size:19px;line-height:1.6;color:#ffe9d0;font-weight:700}
+.stun .oq{margin:0 0 10px}
+.stun.fx-wave{background:radial-gradient(circle at 50% 120%,rgba(60,150,255,.6),rgba(8,24,60,.5))}
+.stun.fx-wave div{border-color:#62aefc;animation:pop .45s}
+.stun.fx-fog{background:rgba(140,150,160,.45);backdrop-filter:blur(3px)}
+.stun.fx-fog div{border-color:#9fb8c8}
+.stun.fx-fire{background:radial-gradient(circle at 50% 115%,rgba(255,110,40,.6),rgba(70,8,0,.5))}
+.stun.fx-fire div{border-color:#ff8a3d;box-shadow:0 0 30px rgba(255,120,40,.5)}
+.stun.fx-quake div{animation:shake .4s 3}
+.oopsb{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:45;width:min(92vw,520px);background:#14283a;border:2px solid #7ad0ff;border-radius:14px;padding:10px 14px;animation:pop .35s}
+.oopsb b{display:block;color:#7ad0ff}
+.endg{text-align:start;display:grid;gap:6px;border-color:var(--gold)}
+.endg .et{font:900 22px "Noto Serif TC",serif;color:var(--gold)}
+/* boss tools */
+.slots{display:grid;gap:8px}
+.slot{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;min-height:52px;border:2px dashed var(--ln);border-radius:12px;padding:6px 10px;background:#1a0d13;text-align:start}
+.slot b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#46283a;color:var(--gold)}
+.slot.f{border-style:solid;border-color:var(--gold)}
+.pool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pool button{background:#2b1720;border:2px solid var(--ln);padding:10px 12px;text-align:start}
+.pool button.sel{border-color:var(--gold);background:#3d2215}
+.who{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.who button{background:#2b1720;border:2px solid var(--ln);padding:8px 4px;font-weight:700;display:grid;gap:2px;justify-items:center}
+.who button .g{font:900 22px "Noto Serif TC",serif;color:var(--gold)}
+.who button.sel{border-color:var(--gold);background:#3d2215;box-shadow:0 0 14px rgba(232,183,78,.35)}
+.deed{display:grid;gap:8px}
+.deed button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;text-align:start;background:#2b1720;border:2px solid var(--ln);padding:10px 12px}
+.deed button.has{border-color:var(--blue)}
+.deed .tag{background:#173250;color:#bfe0ff}
+/* revive */
+.rv{text-align:center;display:grid;gap:14px;padding:22px 16px;border-color:#7a1d16;background:linear-gradient(180deg,#2b0d10,#170709)}
+.rv h2{font-size:clamp(30px,6vw,44px);color:var(--red)}
+.sent{font-size:20px;line-height:1.7;background:#1a0b0d;border:1px solid #5a2323;border-radius:12px;padding:14px;text-align:start}
+.sent u{display:inline-block;min-width:3em;border-bottom:3px solid var(--gold);text-decoration:none}
+.rvin{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.rvin input{font-size:20px;padding:10px 14px;border-radius:12px;border:2px solid var(--gold);background:#170c11;width:min(260px,70vw);text-align:center}
+/* loot */
+.loot{text-align:center;display:grid;gap:16px;justify-items:center;padding:20px 8px}
+.card{width:min(280px,78vw);aspect-ratio:5/7;perspective:900px}
+.card .in{position:relative;width:100%;height:100%;transition:transform .9s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.card.open .in{transform:rotateY(180deg)}
+.card .fa,.card .ba{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;padding:18px}
+.card .ba{background:repeating-linear-gradient(45deg,#3a1820 0 12px,#2a1016 12px 24px);border:3px solid var(--gold);font:900 46px "Noto Serif TC",serif;color:var(--gold)}
+.card .fa{transform:rotateY(180deg);background:linear-gradient(180deg,#2c1822,#180c11);border:3px solid var(--rc);box-shadow:0 0 30px var(--rc);align-content:center;gap:10px}
+.card .fa .g{font:900 64px "Noto Serif TC",serif;color:var(--rc);text-shadow:0 0 20px var(--rc)}
+.card .fa h3{font-size:24px}
+.rar{font-weight:900;letter-spacing:.05em;color:var(--rc)}
+/* end */
+.res{display:grid;gap:14px;text-align:center}
+.rank{font:900 clamp(40px,9vw,64px) "Noto Serif TC",serif}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stats div{background:#24131a;border:1px solid var(--ln);border-radius:12px;padding:10px}
+.stats b{display:block;font-size:24px}
+.cards{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.cards span{font:900 18px "Noto Serif TC",serif;width:40px;height:52px;border-radius:8px;display:grid;place-items:center;border:2px solid var(--rc,#4b2c37);color:var(--rc,#6b5059);background:#1a0d13}
+.toasts{position:fixed;top:84px;right:12px;z-index:50;display:grid;gap:8px;width:min(300px,80vw)}
+.toast{background:linear-gradient(90deg,#3d2a08,#24131a);border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:14px;animation:tin 3.4s forwards}
+.toast b{color:var(--gold);display:block}
+@keyframes tin{0%{transform:translateX(120%)}10%,85%{transform:none;opacity:1}100%{transform:translateX(120%);opacity:0}}
+.mute{position:fixed;bottom:12px;right:12px;z-index:30;background:#2b1720;border:1px solid var(--ln);width:48px;height:48px;border-radius:50%;font-size:13px}
+/* mini games */
+.node.side{margin-left:28px;border-style:dashed;background:#1d1016}
+.node.side .r{width:44px;height:44px;font-size:20px}
+.node.side{grid-template-columns:44px minmax(0,1fr) auto}
+.mg{display:grid;gap:12px}
+.mgbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mgbar .clock{font-size:20px}
+.pts{font:900 26px "Noto Sans TC";color:var(--gold)}
+.memg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.memg button{min-height:88px;background:repeating-linear-gradient(45deg,#3a1820 0 10px,#2a1016 10px 20px);border:2px solid var(--ln);font-weight:700;padding:6px;font-size:16px}
+.memg button.up{background:#3d2215;border-color:var(--gold)}
+.memg button.m{background:#14382c;border-color:var(--jade)}
+.memg .bk{font:900 30px "Noto Serif TC",serif;color:var(--gold)}
+.item{font:900 clamp(40px,9vw,64px) "Noto Serif TC",serif;text-align:center;padding:18px;border-radius:18px;background:radial-gradient(#3d2215,#1a0d13);border:2px solid var(--gold);color:var(--gold)}
+.item small{display:block;font:400 15px "Noto Sans TC";color:var(--dim)}
+.dock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dock button{min-height:110px;font-size:18px;font-weight:900;background:linear-gradient(180deg,#24131a,#170b10);border:2px solid var(--ln);padding:10px}
+.dock button:active{border-color:var(--gold)}
+.prompt{font-size:20px;font-weight:900;text-align:center;padding:12px;border-radius:14px;background:#2b1720;border:1px solid var(--gold)}
+.holes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.holes button{min-height:92px;border-radius:50%/42%;background:radial-gradient(ellipse at 50% 70%,#050203 40%,#2a1218 75%);border:2px solid var(--ln);font-weight:900;font-size:18px;color:transparent}
+.holes button.up{background:radial-gradient(ellipse at 50% 40%,#5b3a1a,#2a1218);border-color:var(--gold);color:var(--ink);animation:pop .18s}
+@keyframes pop{from{transform:translateY(16px) scale(.8)}to{transform:none}}
+.frz{outline:3px solid var(--red);animation:shake .4s}
+@media(max-width:560px){.memg{grid-template-columns:repeat(3,minmax(0,1fr))}.node.side{margin-left:14px}}
+@media(max-width:560px){.hot{grid-template-columns:1fr}.ops{grid-template-columns:1fr}.who{grid-template-columns:repeat(3,minmax(0,1fr))}.pool{grid-template-columns:1fr}.fld{grid-template-columns:1fr}.hud{grid-template-columns:auto minmax(0,1fr)}.clock{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><p class="dim">載入中…</p></div>
+<div class="toasts" id="toasts"></div>
+<button class="mute" id="mute" type="button" aria-label="音效開關">音效</button>
+<script>
+{
+const KEY='cd3132v1';
+const STAGES=[
+{name:'黑水溝怒濤',sub:'移民渡海來臺',pg:'p.56–57',rune:'濤',col:'#4aa8ff',hc:'#123a5a',
+ card:{n:'渡臺禁令',g:'禁',t:'1684 年後，來臺須事先向官府申請，且不准攜帶家眷。',p:'p.56'},
+ qs:[
+ {q:'清帝國把臺灣納入版圖後，對想來臺的人設下重重關卡。官府心裡真正擔心的是什麼？',a:['漢人一下子來太多，可能聚眾造反','防止西方國家來臺搶奪貿易','避免漢人與原住民發生衝突','臺灣米糧不足，無法養活更多人'],p:'p.56'},
+ {q:'清帝國初期規定來臺須事先向官府申請，另外還有哪一項限制？',a:['不准攜帶家眷','只准從府城登岸','須繳交渡海稅金','只能和同鄉一起來'],p:'p.56'},
+ {q:'明知被抓會受罰，閩粵一帶的農民還是擠上小船偷偷來臺。最主要的原因是什麼？',a:['家鄉人多田少，臺灣有大片土地能種稻','臺灣開港通商，洋行需要大量工人','清帝國鼓勵開墾，偷渡不會受罰','臺灣茶葉樟腦價格高，想來經商'],p:'p.56–57'}]},
+{name:'旱田之魃',sub:'開墾土地與水利',pg:'p.58–59',rune:'旱',col:'#f0a23a',hc:'#4d2a0c',
+ card:{n:'八堡圳',g:'圳',t:'施世榜投資開發，吸引人們前來開墾，形成員林仔街。',p:'p.58'},
+ qs:[
+ {q:'一片只能看天下雨的旱田，旁邊開了水圳以後，最大的改變是什麼？',a:['一年到頭都有水灌溉，能開墾的田變多','方便把茶葉運送到通商港口','劃出界線，防止漢人越界開墾','預防颱風來時造成淹水'],p:'p.58'},
+ {q:'清代流行一句「一府二鹿三艋舺」，說的是當時三個熱鬧的港口市街。關於它們的位置，下列何者正確？',a:['府城在南部，鹿港在中部，艋舺在北部','府城在北部，鹿港在中部，艋舺在南部','府城在南部，鹿港在北部，艋舺在中部','府城在中部，鹿港在南部，艋舺在北部'],p:'p.59'},
+ {q:'一艘清代帆船在鹿港和中國之間來回跑。往中國的去程和回臺灣的回程，船艙裡各裝什麼？',a:['去程裝稻米、蔗糖，回程載藥材、布匹','去程裝茶葉、樟腦，回程載藥材、布匹','去程裝藥材、布匹，回程載稻米、蔗糖','去程裝稻米、蔗糖，回程載茶葉、樟腦'],p:'p.59'}]},
+{name:'亂世烽煙',sub:'民變與械鬥',pg:'p.60–61',rune:'亂',col:'#ff6248',hc:'#5a1410',
+ card:{n:'林爽文事件',g:'林',t:'清廷要從中國調來大批軍隊才平定的民變，也看出清帝國在臺統治薄弱。',p:'p.60'},
+ qs:[
+ {q:'清帝國時期所說的「民變」，是指什麼？',a:['民眾反抗政府統治的事件','武裝群體之間的衝突','漢人越界開墾引起的衝突','外國出兵攻打臺灣的事件'],p:'p.60'},
+ {q:'有一場民變延燒一年多，清廷從中國調來大批軍隊才平定。這是哪一個事件？',a:['林爽文事件','朱一貴事件','戴潮春事件','牡丹社事件'],p:'p.60'},
+ {q:'清代臺灣常聽說不同祖籍的人拿起刀械打成一團。這些衝突多半是為了什麼？',a:['搶田地、搶水源，或爭做生意的地盤','反抗官府徵收太重的稅','清帝國派兵到山區劃界線','西方傳教士來臺傳教引起反感'],p:'p.61'}]},
+{name:'界線迷霧',sub:'漢人文化成為主流',pg:'p.62–63',rune:'霧',col:'#9fb8c8',hc:'#26323a',
+ card:{n:'平埔族群與漢文化',g:'埔',t:'進了清帝國辦的學校學漢文、改漢姓，平埔族群的族語和習俗漸漸消失。',p:'p.63'},
+ qs:[
+ {q:'清廷在山腳立了界碑，漢人還是常常翻過去開墾。這種越界開墾最容易引發什麼問題？',a:['漢人和山地原住民爭地起衝突','漳州人和泉州人搶奪港口','西方傳教士進不了山區','山區的茶葉價格大跌'],p:'p.62'},
+ {q:'平埔族群的孩子進了清帝國辦的學校。幾代以後，族語和傳統越來越少人會，主要是因為什麼？',a:['學校教漢文，大家也改用漢姓','學校改教台語羅馬字','大家改信基督教、讀聖經','大家忙著建廟供奉開漳聖王'],p:'p.63'},
+ {q:'清帝國時期，生活在深山的原住民為什麼仍能保有原來的文化？',a:['受漢化影響較少','清帝國特別立法保護','經常與漢人通婚','有西方傳教士幫忙保存'],p:'p.63'}]},
+{name:'四港風雲',sub:'開港通商',pg:'p.64–65',rune:'港',col:'#3fd1a0',hc:'#0f3d30',
+ card:{n:'大稻埕',g:'埕',t:'臨近淡水港，北部的茶葉、樟腦運到這裡集散，成為新興市街。',p:'p.65'},
+ qs:[
+ {q:'西元1860年代，清帝國被迫開放的臺灣通商港口，下列哪一組正確？',a:['雞籠、淡水、安平、打狗','雞籠、淡水、鹿港、打狗','艋舺、淡水、安平、打狗','雞籠、鹿港、安平、府城'],p:'p.64'},
+ {q:'開港後，外國商人最想買的三樣貨裡，有兩樣主要產在北部山區。這讓臺灣出現什麼變化？',a:['經濟重心慢慢從南部移到北部','南部的糖從此賣不出去','北部的水圳開始比南部多','清帝國停止在南部開放港口'],p:'p.65'},
+ {q:'大稻埕沒有種茶，為什麼能成為商業興盛的新興市街？',a:['臨近淡水港，茶葉、樟腦運到此集散','它是清帝國指定的通商港口','附近有八堡圳提供灌溉水源','西方國家把領事館設在這裡'],p:'p.65'}]},
+{name:'南境戰船',sub:'牡丹社事件',pg:'p.66–67',rune:'艦',col:'#d8d8e8',hc:'#2c2c44',
+ card:{n:'沈葆楨',g:'沈',t:'牡丹社事件後來臺防範，興建西式砲臺與恆春城。',p:'p.66–67'},
+ qs:[
+ {q:'西元1874年，日本出兵攻打臺灣南部牡丹社等部落，用的藉口是什麼？',a:['琉球人民在臺灣南端遭原住民殺害','日本商船在淡水遭清軍攻擊','原住民攻擊日本在臺灣的領事館','琉球人民偷渡來臺被清軍逮捕'],p:'p.66'},
+ {q:'牡丹社事件後，清帝國派誰來臺灣防範並推動建設？',a:['沈葆楨','劉銘傳','施世榜','吳沙'],p:'p.66'},
+ {q:'牡丹社事件後，清帝國為加強南部防禦，做了下列哪一項建設？',a:['興建恆春城','修建基隆到新竹的鐵路','架設電報系統','開放四個通商港口'],p:'p.67'}]},
+{name:'北港砲火',sub:'清法戰爭與臺灣建省',pg:'p.68–69',rune:'砲',col:'#ff8a3d',hc:'#4a1f0a',
+ card:{n:'騰雲號',g:'騰',t:'劉銘傳來臺興建鐵路時購入的火車頭。',p:'p.69'},
+ qs:[
+ {q:'西元1885年臺灣建省，擔任首任巡撫的是誰？',a:['劉銘傳','沈葆楨','施世榜','吳沙'],p:'p.68'},
+ {q:'清法戰爭後，劉銘傳修建的鐵路是從哪裡到哪裡？',a:['基隆到新竹','基隆到臺南','淡水到新竹','臺北到打狗'],p:'p.69'},
+ {q:'劉銘傳最早是為了哪件事來到臺灣，後來才留下來推動建設？',a:['指揮軍隊對抗法軍','處理牡丹社事件','鎮壓林爽文事件','監督開港通商'],p:'p.68'}]},
+{name:'排外之焰',sub:'西方人來臺',pg:'p.70–71',rune:'焰',col:'#c88cff',hc:'#331848',
+ card:{n:'馬偕',g:'偕',t:'在北部以免費拔牙傳教，創辦理學堂大書院、設立淡水女學堂。',p:'p.71'},
+ qs:[
+ {q:'英國人斯文豪是以什麼身分來到臺灣，並深入山林調查動物？',a:['外交官員','傳教士','洋行商人','西式醫生'],p:'p.70'},
+ {q:'府城的居民第一次走進西式醫館看病，替他們看診的醫生是誰？',a:['馬雅各','馬偕','巴克禮','斯文豪'],p:'p.71'},
+ {q:'關於馬偕在臺灣北部的事蹟，下列何者正確？',a:['以免費拔牙傳教，創辦理學堂大書院','開設西式醫館，創辦臺南神學院','引進印刷技術，發行臺灣府城教會報','翻譯台語羅馬字聖經，設立淡水女學堂'],p:'p.71'}]}
+];
+const OOPS=[
+[[['你守著港口防洋人，可是洋船要等快兩百年後開港才會來，你先曬成人乾。','fire'],['你跑去山邊站崗，官員搖頭：禁令是怕移民太多會造反啦！','fog'],['你抱著空米缸喊窮，結果臺灣的稻米多到還能運去中國賣。','wave']],
+ [['你堅持只能在府城上岸，船長翻白眼：沒這條規定，倒是家人不准帶。','wave'],['你把積蓄全交給假稅官，他笑著划船跑了。真正的限制是不准帶家眷。','fog'],['你在碼頭點名找同鄉，船早就開走了。同鄉是來臺後才互相照應的。','wave']],
+ [['你拿著洋行徵才單上船，才發現早了一百多年，洋行根本還沒來。','fog'],['你大搖大擺偷渡上岸，官兵當場把你押走。偷渡可是違法的！','fire'],['你準備做茶葉生意，但茶和樟腦要開港後才熱賣，大家現在只想種稻。','fog']]],
+[[['你在水圳裡划船運茶，農夫拿著鋤頭追你：水圳是拿來灌溉的！','wave'],['你沿著水圳插滿界碑，官員提醒：劃界線是另一回事，水圳是為了水。','fog'],['你颱風夜守著水圳，結果它把更多水引進田裡，你成了落湯雞。','wave']],
+ [['你跑到北部找府城，當地人笑說：府城是臺南啦，北部熱鬧的是艋舺。','fog'],['你在北部找鹿港，船夫說：鹿港在中部彰化，北部的是艋舺。','wave'],['你把府城搬到中部，地圖整個歪掉。府城在南部，鹿港在中部。','quake']],
+ [['你把茶葉扛上往中國的船，船長說：這時候主要賣的是稻米和蔗糖。','wave'],['你把貨全裝反了，米從中國運回臺灣，碼頭工人全看傻眼。','wave'],['你從中國買茶回臺灣，商人搖頭：輸入的是藥材和布匹。','fog']]],
+[[['你把兩村打架當成民變上報，官員說：那叫械鬥，不是反抗政府。','fire'],['你衝去山邊勸架，可是民變指的是民眾反抗官府。','quake'],['你在海邊等外國軍艦，等到的卻是一群起來反抗官府的民眾。','wave']],
+ [['你喊錯名字，林爽文的部隊很不服氣：規模最大的是我們！','fire'],['你把旗子插錯陣營，規模最大的民變是林爽文事件。','fire'],['你把日本出兵當成民變，被歷史老師的紅筆追了三條街。','quake']],
+ [['你把它當成反抗官府，可是這是民間群體互相打，那叫械鬥，不是民變。','fire'],['你跑去山區看劃界，大家其實在搶田地、水源和生意。','fog'],['你去教堂找原因，這時傳教士還沒來，大家爭的是地、水和生意。','quake']]],
+[[['你守在港口勸架，可是越界的人是跑進山裡，和原住民搶地。','wave'],['你在山口攔傳教士，他說：我要好幾十年後才會來，跟界線無關。','fog'],['你跑去收便宜茶葉，結果被越界墾民和原住民的衝突嚇跑了。','fire']],
+ [['你教大家寫羅馬字，被請出書院：清帝國辦學教的是漢文。','fog'],['你在書院發聖經，官員把你趕出門：清帝國辦學是教漢文。','fire'],['你忙著蓋廟，學生卻都在學漢文、改漢姓。','fog']],
+ [['你翻遍法典找保護法，一條也沒有。真正原因是深山受漢化影響少。','fog'],['你推論反了，和漢人往來越多，原本的文化流失得越快。','quake'],['你在深山找傳教士，只找到一隻好奇的山羌。','fog']]],
+[[['你把貨船開進鹿港，海關說：這裡不在這次開放的名單上。','wave'],['你在艋舺等洋船，洋船全都開去淡水了。','wave'],['你拿錯港口地圖，船隊在海上兜了三圈。','wave']],
+ [['你跑去南部收糖廠，糖照樣從安平、打狗一船船運走。','fire'],['你數水圳數到頭昏，北部熱鬧起來靠的是茶和樟腦。','fog'],['你去查港口名單，安平、打狗照樣開放。真正的變化是經濟重心往北移。','wave']],
+ [['你在大稻埕等海關蓋章，大稻埕不是通商港口，淡水才是。','wave'],['你提著水桶來大稻埕找八堡圳，八堡圳在彰化啦。','fog'],['你找領事館找到腿軟，大稻埕興盛靠的是茶葉和樟腦集散。','fire']]],
+[[['你跑到淡水查案，事情其實發生在臺灣南端。','wave'],['你到處找日本領事館，根本找不到。日本的藉口是琉球人民遇害。','fog'],['你把琉球人當成偷渡客，其實他們是在南端遇害。','wave']],
+ [['劉銘傳揮揮手：我是清法戰爭後才來的，牡丹社事件後來的是沈葆楨。','fire'],['施世榜扛著鋤頭搖頭：我是開水圳的，不是來防日本的。','fog'],['吳沙在宜蘭開墾正忙，叫你去找沈葆楨。','fog']],
+ [['你急著鋪鐵軌，那是劉銘傳後來的建設，南部防禦靠的是恆春城。','quake'],['你在南部拉電線，電報也是劉銘傳的事，沈葆楨蓋的是恆春城。','fire'],['你打開港口歡迎客人，連敵人也一起請進來了。開港是更早的事。','wave']]],
+[[['沈葆楨說：我來臺灣的時候，臺灣還沒建省呢。','fog'],['施世榜忙著開水圳，沒空當巡撫。','fog'],['吳沙說：我是開墾宜蘭的，巡撫要找劉銘傳。','fog']],
+ [['你一路往南鋪鐵軌，經費到新竹就用完了，臺南還遠得很。','quake'],['你把起點搬到淡水，騰雲號找不到月臺。','fire'],['你想直達打狗，工人說：劉銘傳的鐵路只蓋到新竹。','quake']],
+ [['牡丹社事件是沈葆楨的任務，劉銘傳晚了十年才來。','fog'],['林爽文事件早在一百年前就結束了，劉銘傳那時還沒出生。','quake'],['開港通商是更早的事，劉銘傳是為了清法戰爭才來。','wave']]],
+[[['你請斯文豪去傳教，他說：我是外交官，順便研究動物。','fog'],['你向斯文豪買茶，他只想給你看他的動物筆記。','fog'],['你請斯文豪看病，他遞給你一張鳥的素描。','fog']],
+ [['馬偕說：我在北部拔牙，南部的西式醫館是馬雅各開的。','fire'],['巴克禮忙著印報紙，第一座西式醫館不是他開的。','fog'],['斯文豪忙著追動物，沒空開醫館。','fog']],
+ [['你把南部的事蹟算到馬偕頭上，馬偕在北部。','fire'],['那是巴克禮在南部做的事，馬偕在北部拔牙傳教。','fog'],['只對一半！淡水女學堂是馬偕設的，前半句卻不是他的事蹟。','fog']]]
+];
+const BOOPS=[['時間線打結了，你被傳送回 1684 年的碼頭重新排隊。','quake'],['事件順序一亂，時空裂縫把你的背包吸走一半。','fog'],['魔王大笑：你的年表比颱風過後的稻田還亂！','fire']];
+const BOOPS2=[['英靈們互看一眼：這不是我做的事！契約當場作廢。','fire'],['你把人物和事蹟配錯，英靈氣得把契約撕成兩半。','quake'],['魔王偷笑：連誰做了什麼都分不清，還想封印我？','fog']];
+function oopsBanner(o){const d=document.createElement('div');d.className='oopsb fx-'+o[1];d.innerHTML='<b>堅守擋下了！</b>'+o[0];document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}
+function ending(){const w=S.wst||{};const sm=a=>a.reduce((x,i)=>x+(w[i]||0),0);const g1=sm([0,1,2,3]),g2=sm([4,5,6,7]),g3=w[8]||0;const win=S.endReason==='win';
+if(win&&S.wrong===0)return['隱藏結局・完美的時空守護者','你一題都沒有答錯。裂縫閉合前，施世榜、沈葆楨、劉銘傳和馬偕一起向你行禮，清代臺灣的每一頁都跟著你回到現代。','這個結局只有零失誤破關才看得到。'];
+const pre=win?'你擊敗魔王回到現代，':'時間到，裂縫在你眼前關上，你被留在清代。';
+if(g1+g2+g3===0)return['結局・趕不上的裂縫',pre+'你一題都沒錯，只是時間不夠。','下次加快速度，就有機會看到隱藏結局。'];
+if(g3>g1&&g3>g2)return['結局・打結的時間線',pre+(win?'但腦中的年表還纏成一團，事件和人物一直在搶位置。':'魔王的時間線把你纏住了。'),'錯最多在最終決戰，建議把六件大事的先後順序和人物事蹟再整理一次。'];
+if(g1>g2)return['結局・黑水溝的回聲',pre+(win?'可是口袋裡還有黑水溝的海水，移民開墾那段記憶有點模糊。':'你在移民開墾的年代迷了路。'),'錯最多在 3-1 移民開墾，建議再翻課本 p.56–63。'];
+if(g2>g1)return['結局・港口的汽笛',pre+(win?'耳邊還聽得到洋行的汽笛，開港通商那段記憶還沒站穩。':'你在通商港口和砲火之間迷了路。'),'錯最多在 3-2 開港通商，建議再翻課本 p.64–72。'];
+return['結局・兩個時代的拉扯',pre+'3-1 和 3-2 錯得一樣多，兩個時代都在拉你回去。','建議把課本 p.56–72 整個再翻一次。']}
+const BOSS={name:'時空裂縫魔王',sub:'3-1＋3-2 全範圍',pg:'p.56–72',rune:'裂',col:'#ff4fa0',hc:'#3d0d2c',
+ card:{n:'劉銘傳',g:'劉',t:'西元1885年臺灣建省，擔任首任巡撫，推動鐵路、電報等現代化建設。',p:'p.68–69'},
+ ord:[['清帝國將臺灣納入版圖，限制人民渡臺','p.56'],['林爽文事件，清帝國派兵鎮壓','p.60、69'],['西方國家迫使清帝國開港通商','p.64'],['牡丹社事件，沈葆楨來臺','p.66'],['清法戰爭，劉銘傳來臺指揮','p.68'],['臺灣建省，劉銘傳擔任巡撫','p.68']],
+ who:[['施世榜','施'],['沈葆楨','沈'],['劉銘傳','劉'],['馬雅各','雅'],['巴克禮','巴']],
+ deeds:['出錢開水圳，讓員林仔街熱鬧起來','興建二鯤鯓砲臺','擔任臺灣首任巡撫','在府城開西式醫館行醫','在府城印行教會報紙','發表《福爾摩沙鳥類誌》']};
+const RV=[
+['當時，中國的人口持續成長導致＿＿不足。',['米糧'],'p.57'],
+['施世榜發現中部地區如果有穩定的灌溉水源，不僅可提高稻米產量，還能增加＿＿價格。',['土地'],'p.58'],
+['人們將生產的稻米、蔗糖等銷往中國，並進口各種藥材與布匹等＿＿用品。',['日常'],'p.59'],
+['鹿港五福街的商家為了防風避雨，蓋起擋住天空的涼亭，有＿＿＿街之稱。',['不見天'],'p.59'],
+['清帝國在臺官員還因為＿＿和不當管理等問題，導致民眾不滿政府。',['貪汙','貪污'],'p.60'],
+['移民到臺灣的漢人大多與＿＿聚居，一方面互相照顧，另一方面共同開發土地。',['同鄉'],'p.61'],
+['吳沙招募各籍漢人移民至＿＿開墾。',['宜蘭'],'p.62'],
+['當時有些平埔族群因缺錢等原因無力耕種，只好將祖先留下的土地＿＿給漢人開墾。',['出租'],'p.63'],
+['臺灣位居＿＿航運的重要位置，加上物產豐富，具有經濟利益。',['東亞'],'p.64'],
+['西元1871年，一群琉球人民遭遇＿＿，漂流到臺灣南端。',['颱風','颱風'],'p.66'],
+['恆春城的城牆設計成＿＿狀，不僅提供掩護，還能方便射擊槍砲。',['凹凸'],'p.67'],
+['經過清法戰爭，清帝國更重視臺灣的＿＿。',['經營'],'p.68'],
+['鐵路、輪船、電報等建設，成為臺灣邁向＿＿＿發展的起點。',['現代化'],'p.69'],
+['臺灣有將近＿＿＿＿的鳥類是由斯文豪發現的。',['三分之一','1/3'],'p.70'],
+['馬偕設立淡水女學堂，提倡＿＿教育。',['女子'],'p.71'],
+['馬雅各在臺南傳教與行醫時，受到＿＿影響，引起當地人排斥。',['謠言'],'p.71'],
+['巴克禮在臺灣生活了＿＿年，對教育、出版和文化保存有許多貢獻。',['60','六十'],'p.72']];
+const CLS=[{id:'k',g:'墾',n:'墾首',r:'防禦型',d:'生命上限 125',sk:'堅守',sd:'下一次答錯不扣血、不硬直'},{id:'s',g:'商',n:'海商',r:'財富型',d:'金幣收入 1.5 倍',sk:'重金懸賞',sd:'下一題答對，分數和金幣加倍'},{id:'x',g:'學',n:'書院學士',r:'智慧型',d:'經驗值 1.3 倍',sk:'刪去法',sd:'刪掉一個錯誤選項，魔王戰直接放對一格'}];
+const TT=l=>l>=11?'時空守護者':l>=8?'臺灣通':l>=5?'資深冒險者':l>=3?'見習冒險者':'時空旅人';
+function addLog(t){S.log=S.log||[];S.log.push(t);if(S.log.length>20)S.log.shift()}
+function hot(){const c=CLS.find(x=>x.id===S.cls);const en=S.en||0;const on=(S.cls==='k'&&S.shield)||(S.cls==='s'&&S.bounty);
+return `<div class="hot"><button type="button" class="skill${en>=3&&!on?' rdy':''}${on?' on':''}" id="sk" style="--f:${on?100:en/3*100}%" ${en<3||on?'disabled':''}><span class="g">${c.g}</span><span><b>技能・${c.sk}</b><small>${on?'生效中：'+c.sd:en>=3?'能量已滿，點我發動':'能量 '+en+'/3，答對一題加 1 格'}</small></span></button><div class="log" aria-live="polite"><div class="hd">系統頻道</div>${(S.log||[]).slice(-3).map(t=>`<div>${t}</div>`).join('')}</div></div>`}
+function useSkill(){if((S.en||0)<3||S.lock>now())return;const c=CLS.find(x=>x.id===S.cls);
+if(S.cls==='k')S.shield=true;else if(S.cls==='s')S.bounty=true;else{
+ if(S.phase==='battle'){S.elim=S.elim||[];const w=[1,2,3].filter(o=>!S.elim.includes(o));if(!w.length)return;S.elim.push(w[Math.floor(Math.random()*w.length)])}
+ else if(S.phase==='boss'){if(S.bp===0){let m=0;while(m<6&&S.ordPick[m]===m)m++;S.ordPick=[...Array(Math.min(6,m+1)).keys()]}else{const k=[0,1,2,3,4].find(k=>S.mAs[k]!==k);if(k==null)return;for(const w in S.mAs)if(S.mAs[w]===k)delete S.mAs[w];S.mAs[k]=k;S.mSel=-1}S.fb=''}else return}
+S.en=0;addLog('【技能】'+c.n+'發動「'+c.sk+'」');sfx.lv();floatTxt(c.sk+'！','#7ad0ff');save();go()}
+const RAR=[['傳說','#ffcf4a'],['史詩','#c08cff'],['稀有','#62aefc'],['普通','#bba89c']];
+const RANKS=[[.85,'傳說','#ffcf4a'],[.7,'鑽石','#7fe3ff'],[.55,'白金','#9ff0d0'],[.4,'黃金','#e8b74e'],[.25,'白銀','#cfd6de'],[0,'青銅','#c98a5a']];
+const ACH={first:['首殺','擊敗第一個副本頭目'],c5:['五連擊','連續答對 5 題'],c10:['十連擊','連續答對 10 題'],flaw:['無傷通關','一個副本零失誤'],rv:['浴火重生','查課本完成復活'],ch1:['第一章完成','3-1 四個副本全破'],ch2:['第二章完成','3-2 四個副本全破'],leg:['傳說入手','抽到傳說卡'],boss:['時空守護者','擊敗時空裂縫魔王'],book:['翻閱古籍','用金幣查課本頁碼'],mini:['支線達人','三個支線小遊戲全部完成']};
+const MINI={
+mem:{after:3,name:'翻牌記憶',sub:'名詞配對・課本 p.58–62',g:'憶',col:'#62aefc',sec:60,
+ desc:'翻開兩張牌，名詞和它的意思配成一對就會留下。全部配完，剩下的秒數還有獎勵。',
+ pairs:[['民變','民眾反抗政府統治的事件'],['械鬥','武裝群體之間的衝突'],['同歸所','合葬無法分辨的屍骨'],['隘門','漳州人防衛侵擾的設施'],['水圳','取得穩定水源、增加耕地'],['劃設界線','避免漢人侵犯山地原住民']]},
+cargo:{after:4,name:'商船裝貨',sub:'貿易與通商港口・課本 p.59、65',g:'貨',col:'#3fd1a0',sec:44,
+ desc:'貨物一件件送上碼頭，點它該去的地方。前半場是清帝國時期和中國的貿易，後半場只告訴你貨物怎麼做出來，判斷它從哪個港口出口。裝錯會扣分並暫停 1 秒。',
+ r:[{t:'清帝國時期・臺灣和中國的貿易',d:['運往中國（輸出）','從中國運來（輸入）'],it:[['稻米',0],['蔗糖',0],['藥材',1],['布匹',1]]},
+    {t:'開港通商後・看製作方法判斷從哪裡出口',d:['淡水','安平、打狗'],it:[['熬煮樟樹',0],['採葉烘焙',0],['甘蔗榨汁',1]]}]},
+hero:{after:7,name:'英雄快閃',sub:'人物事蹟・課本 p.58–72',g:'英',col:'#e8b74e',sec:40,
+ desc:'上方出現一件事蹟，洞裡會冒出人物，點做這件事的人。點錯會扣分並暫停 1 秒。',
+ who:['施世榜','林爽文','吳沙','沈葆楨','劉銘傳','馬偕','馬雅各','斯文豪','巴克禮'],
+ deeds:[['出錢開水圳，讓員林仔街熱鬧起來',0],['領導讓清廷大舉派兵來臺的民變',1],['招募漢人到宜蘭開墾',2],['牡丹社事件後來臺加強防務',3],['擔任臺灣首任巡撫',4],['在北部以免費拔牙的方式傳教',5],['在府城開西式醫館行醫傳教',6],['以外交官員身分來臺調查鳥類',7],['在府城印行教會報紙',8],['創辦理學堂大書院',5],['修建基隆到新竹的鐵路',4],['興建二鯤鯓砲臺',3]]}};
+const MAXSC=6000,MGCAP=300,WR=25;
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const now=()=>Date.now();
+let S=null,snd=true,tick=null,ended=false,mgT=null;
+function fresh(min){return{phase:'login',name:'',seat:'',cls:'k',min:min||20,endAt:0,startAt:0,hp:100,mhp:100,xp:0,gold:0,score:0,combo:0,maxCombo:0,deaths:0,first:0,correct:0,wrong:0,cleared:0,queue:[],ord:null,tried:{},miss:0,hint:false,lock:0,cards:{},ach:{},rvUsed:[],rv:-1,rvFail:0,cd:0,ret:'battle',bp:0,ordPool:[],ordPick:[],mDeeds:[],mAs:{},mSel:-1,bossMiss:0,loot:-1,endReason:'',mg:{},mgId:'',mgPts:0,en:0,shield:false,wst:{},oops:null,bounty:false,elim:[],log:['【系統】歡迎來到清代臺灣！答對累積能量，滿 3 格就能發動職業技能']}}
+function load(){try{const t=JSON.parse(localStorage.getItem(KEY));if(t&&t.phase){t.mg=t.mg||{};t.en=t.en||0;t.log=t.log||[];t.elim=t.elim||[];t.wst=t.wst||{};return t}}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+// sound
+let ac=null;
+function beep(fs,d=0.09,type='square',v=0.06){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
+const sfx={ok:()=>beep([660,880,1320],.08),crit:()=>beep([520,780,1040,1560],.07,'sawtooth'),ng:()=>beep([220,140],.18,'sawtooth',.08),lv:()=>beep([523,659,784,1046],.12,'triangle',.08),win:()=>beep([392,523,659,784,1046],.13,'triangle',.08),die:()=>beep([300,200,120,80],.22,'sawtooth',.08),tap:()=>beep([440],.04,'sine',.04)};
+$('#mute').onclick=()=>{snd=!snd;$('#mute').textContent=snd?'音效':'靜音'};
+function toast(k){if(S.ach[k])return;S.ach[k]=1;addLog('【成就】'+ACH[k][0]);save();const t=document.createElement('div');t.className='toast';t.innerHTML='<b>成就解鎖・'+ACH[k][0]+'</b>'+ACH[k][1];$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3500);beep([880,1175],.1,'triangle')}
+const lvl=x=>1+Math.floor(x/300);
+function gain(sc,xp,gold){const l0=lvl(S.xp);S.score+=sc;S.xp+=Math.round(xp*(S.cls==='x'?1.3:1));S.gold+=Math.round(gold*(S.cls==='s'?1.5:1));if(lvl(S.xp)>l0){const l1=lvl(S.xp);S.mhp+=5;S.hp=S.mhp;addLog('【升級】升到 Lv'+l1+'，HP 上限 +5 並回滿'+(TT(l1)!==TT(l0)?'，獲得稱號「'+TT(l1)+'」':''));setTimeout(()=>{sfx.lv();floatTxt('LEVEL UP!','#7ad0ff')},350)}}
+function mmss(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function hud(){const c=CLS.find(x=>x.id===S.cls);const l=lvl(S.xp),xin=S.xp%300;const left=S.endAt-now();
+return `<div class="hud"><div class="ava">${c.g}<i>Lv${l}</i></div><div class="bars"><div class="meta"><b>${esc(S.name)}</b><span>${c.n}・${TT(l)}</span><span>分數 <b>${S.score}</b></span><span>金幣 <b>${S.gold}</b></span><span>連擊 <b>${S.combo}</b></span></div><div class="bar hp"><b style="width:${S.hp/S.mhp*100}%"></b><span>HP ${S.hp}/${S.mhp}</span></div><div class="bar xp"><b style="width:${xin/3}%"></b><span>EXP ${xin}/300</span></div></div><div class="clock${left<180000?' low':''}" id="clk">${mmss(left)}<small>剩餘時間</small></div></div>`}
+function rune(ch,col){return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="45%"><stop offset="0" stop-color="${col}" stop-opacity=".55"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="96" fill="url(#rg)"/><g fill="none" stroke="${col}" stroke-width="2" opacity=".9"><circle cx="100" cy="100" r="78" stroke-dasharray="6 8"><animateTransform attributeName="transform" type="rotate" from="0 100 100" to="360 100 100" dur="14s" repeatCount="indefinite"/></circle><circle cx="100" cy="100" r="64"/><path d="M100 22 L168 140 L32 140Z" opacity=".5"><animateTransform attributeName="transform" type="rotate" from="360 100 100" to="0 100 100" dur="22s" repeatCount="indefinite"/></path></g><circle cx="100" cy="100" r="52" fill="#120a0d" stroke="${col}" stroke-width="3"/><text x="100" y="120" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="58" fill="${col}" style="filter:drop-shadow(0 0 8px ${col})">${ch}</text><circle cx="80" cy="64" r="4" fill="#fff"/><circle cx="120" cy="64" r="4" fill="#fff"/></svg>`}
+function floatTxt(t,c){const a=$('.arena');if(!a)return;const e=document.createElement('div');e.className='flt';e.style.color=c;e.textContent=t;a.appendChild(e);setTimeout(()=>e.remove(),1000)}
+function go(){save();render()}
+function render(){try{document.activeElement&&document.activeElement!==document.body&&document.activeElement.blur()}catch(e){}if(S.phase!=='login'&&S.phase!=='end'&&now()>=S.endAt){finish('time');return}({login:vLogin,map:vMap,battle:vBattle,revive:vRevive,loot:vLoot,boss:vBoss,end:vEnd,mini:vMini,minires:vMiniRes})[S.phase]()}
+function finish(r){clearInterval(mgT);S.phase='end';S.endReason=r;if(!S.doneAt)S.doneAt=now();save();vEnd()}
+// LOGIN
+function vLogin(){app.innerHTML=`<div class="hero"><div class="portal">${rune('穿','#e8b74e')}</div><h1>穿越清代臺灣</h1><p class="dim">時空裂縫開啟。你被傳送到清帝國時期的臺灣，<br>打倒 8 個副本頭目與最終魔王，才能回到現代。</p>
+<div class="pan" style="display:grid;gap:14px;text-align:start"><h2 style="font-size:22px">建立角色</h2>
+<div class="fld"><label>角色名稱<input id="nm" maxlength="10" value="${esc(S.name)}" placeholder="例如：王小明" autocomplete="off"></label><label>座號<input id="st" maxlength="3" inputmode="numeric" value="${esc(S.seat)}" placeholder="例如：12" autocomplete="off"></label></div>
+<div><div class="sm dim" style="margin-bottom:6px">選擇職業</div><div class="cls">${CLS.map(c=>`<button type="button" data-c="${c.id}" aria-pressed="${S.cls===c.id}"><span class="g">${c.g}</span><b>${c.n}</b><span class="rl">${c.r}</span><span class="ps">被動：${c.d}</span><span class="sk">技能「${c.sk}」<br>${c.sd}</span></button>`).join('')}</div></div>
+<details class="sm"><summary class="dim">老師設定：遊戲時間</summary><div class="fld" style="margin-top:8px"><label>遊戲時間（分鐘）<select id="mn">${[10,15,20,25,30,40].map(m=>`<option ${m==S.min?'selected':''}>${m}</option>`).join('')}</select></label></div></details>
+<div class="sm dim">規則：答對發動攻擊，答錯會受傷並暫停 2 秒。HP 歸零會陣亡，要翻課本找出句子裡缺的詞才能復活。時間到就結算段位。</div>
+<button class="pri" id="go" type="button">進入時空裂縫（${S.min} 分鐘）</button><p class="sm" id="er" style="color:var(--red);margin:0"></p></div></div>`;
+app.querySelectorAll('.cls button').forEach(b=>b.onclick=()=>{S.cls=b.dataset.c;S.name=$('#nm').value;S.seat=$('#st').value;sfx.tap();vLogin()});
+$('#mn').onchange=e=>{S.min=+e.target.value;S.name=$('#nm').value;S.seat=$('#st').value;save();vLogin()};
+$('#go').onclick=()=>{const n=$('#nm').value.trim(),s=$('#st').value.trim();if(!n||!s){$('#er').textContent='請輸入角色名稱和座號。';return}S.name=n;S.seat=s;S.mhp=S.hp=S.cls==='k'?125:100;S.startAt=now();S.endAt=S.startAt+S.min*60000;S.phase='map';sfx.win();go()}}
+// MAP
+function vMap(){const all=[...STAGES,BOSS];app.innerHTML=hud()+`<div class="map"><div class="row"><h2 style="font-size:26px">時空地圖</h2><span class="dim sm">已攻略 ${S.cleared}/9</span></div>`+
+all.map((s,i)=>{const st=i<S.cleared?'done':i===S.cleared?'now':'lock';const ch=i===0?'<div class="ch">第一章・3-1 早期移民如何在臺灣建立家園？</div>':i===4?'<div class="ch">第二章・3-2 開港通商為什麼改變了臺灣的發展？</div>':i===8?'<div class="ch">最終決戰</div>':'';const cd=S.cards[i];
+return ch+`<button type="button" class="node ${st}" data-i="${i}" ${st!=='now'?'disabled':''} style="color:${s.col}"><span class="r">${s.rune}</span><span style="color:var(--ink)"><b style="font-size:18px">${i<8?'副本 '+(i+1)+'・':''}${s.name}</b><br><span class="sm dim">${s.sub}・課本 ${s.pg}</span></span><span class="tag" style="color:${st==='done'?RAR[cd??3][1]:'var(--dim)'}">${st==='done'?'已攻略・'+RAR[cd??3][0]:st==='now'?'挑戰':'未解鎖'}</span></button>`+side(i)}).join('')+`</div>`;
+app.querySelectorAll('.node.side:not(:disabled)').forEach(b=>b.onclick=()=>{sfx.tap();S.mgId=b.dataset.m;S.mgPts=0;S.phase='mini';S.mgIntro=true;go()});
+app.querySelectorAll('.node.now:not(.side)').forEach(b=>b.onclick=()=>{sfx.tap();const i=+b.dataset.i;S.miss=0;S.hint=false;if(i<8){S.queue=shuf([0,1,2]);S.ord=null;S.tried={};S.phase='battle'}else{S.bp=0;S.bossMiss=0;S.ordPool=shuf([0,1,2,3,4,5]);S.ordPick=[];S.mDeeds=shuf([0,1,2,3,4,5]);S.mAs={};S.mSel=-1;S.phase='boss'}go()})}
+function side(i){const id=Object.keys(MINI).find(k=>MINI[k].after===i);if(!id)return '';const m=MINI[id];const open=S.cleared>i,done=S.mg[id]!=null;
+return `<button type="button" class="node side ${open&&!done?'now':done?'done':'lock'}" data-m="${id}" ${!open||done?'disabled':''} style="color:${m.col}"><span class="r">${m.g}</span><span style="color:var(--ink)"><b>支線・${m.name}</b><br><span class="sm dim">${m.sub}</span></span><span class="tag">${done?'完成・'+S.mg[id]+' 分':open?'可挑戰':'未解鎖'}</span></button>`}
+// MINI GAMES
+function vMini(){clearInterval(mgT);const id=S.mgId,m=MINI[id];
+if(S.mgIntro){app.innerHTML=hud()+`<div class="pan mg" style="text-align:center;justify-items:center"><div class="portal" style="width:min(150px,36vw)">${rune(m.g,m.col)}</div><h2 style="font-size:28px;color:${m.col}">支線・${m.name}</h2><p class="dim" style="margin:0">${m.sub}・限時 ${m.sec} 秒</p><p style="margin:0;max-width:34em">${m.desc}</p><p class="sm dim" style="margin:0">每個支線只能玩一次。得分（最多 ${MGCAP}）會加進總分，還能回復生命。</p><div class="row" style="justify-content:center"><button class="sec" id="back" type="button">先回地圖</button><button class="pri" id="st" type="button">開始</button></div></div>`;
+ $('#back').onclick=()=>{S.phase='map';go()};$('#st').onclick=()=>{S.mgIntro=false;S.mgPts=0;S.mgEnd=now()+m.sec*1000;sfx.win();save();vMini()};return}
+if(!S.mgEnd||now()>=S.mgEnd){endMini();return}
+({mem:mMem,cargo:mCargo,hero:mHero})[id](m)}
+function mgBar(){return `<div class="mgbar"><b>支線・${MINI[S.mgId].name}</b><span class="pts" id="mp">${S.mgPts} 分</span><span class="clock" id="mt">${Math.ceil((S.mgEnd-now())/1000)} 秒</span></div>`}
+function mgTick(extra){mgT=setInterval(()=>{const l=S.mgEnd-now();const t=$('#mt');if(t)t.textContent=Math.max(0,Math.ceil(l/1000))+' 秒';if(l<=0){endMini();return}extra&&extra(l)},200)}
+function mgAdd(n){S.mgPts+=n;const p=$('#mp');if(p)p.textContent=S.mgPts+' 分';save()}
+function endMini(){clearInterval(mgT);if(S.phase!=='mini')return;const id=S.mgId,raw=Math.max(0,S.mgPts);addLog('【支線】'+MINI[id].name+'完成');S.mg[id]=raw;const sc=Math.min(MGCAP,raw);const heal=Math.round(S.mhp*(raw>=150?.5:.25));const hp0=S.hp;S.hp=Math.min(S.mhp,S.hp+heal);S.mgHeal=S.hp-hp0;S.mgSc=sc;gain(sc,sc,Math.floor(sc/10));if(Object.keys(MINI).every(k=>S.mg[k]!=null))toast('mini');S.phase='minires';sfx.win();go()}
+function vMiniRes(){const m=MINI[S.mgId];app.innerHTML=hud()+`<div class="pan res"><h2 style="font-size:28px;color:${m.col}">支線完成・${m.name}</h2><div class="stats"><div>本局得分<b>${S.mg[S.mgId]}</b></div><div>加進總分<b>+${S.mgSc}</b></div><div>回復生命<b>+${S.mgHeal}</b></div></div><button class="pri" id="bk" type="button">返回地圖</button></div>`;$('#bk').onclick=()=>{S.phase='map';go()}}
+function mMem(m){const cards=shuf(m.pairs.flatMap((p,i)=>[[i,p[0],1],[i,p[1],0]]));let up=[],done=new Set(),busy=false;
+const draw=()=>{app.innerHTML=hud()+`<div class="pan mg">${mgBar()}<div class="memg">${cards.map((c,k)=>{const sh=up.includes(k)||done.has(c[0]);return `<button type="button" data-k="${k}" class="${done.has(c[0])?'m':up.includes(k)?'up':''}" ${done.has(c[0])?'disabled':''}>${sh?(c[2]?'<b style="font-size:20px;color:var(--gold)">'+c[1]+'</b>':c[1]):'<span class="bk">?</span>'}</button>`}).join('')}</div></div>`;
+ app.querySelectorAll('.memg button').forEach(b=>b.onclick=()=>flip(+b.dataset.k))};
+const flip=k=>{if(busy||up.includes(k))return;sfx.tap();up.push(k);if(up.length===2){const[a,b]=up.map(x=>cards[x]);if(a[0]===b[0]){done.add(a[0]);up=[];mgAdd(50);sfx.ok();if(done.size===m.pairs.length){mgAdd(Math.max(0,Math.ceil((S.mgEnd-now())/1000))*5);setTimeout(endMini,500)}}else{busy=true;setTimeout(()=>{up=[];busy=false;if(S.phase==='mini')draw()},800)}}draw()};
+draw();mgTick()}
+function mCargo(m){let last='',cur=null,frz=0;const total=m.sec*1000;
+const pick=()=>{const r=(S.mgEnd-now())>total/2?0:1;const R=m.r[r];let it;do{it=R.it[Math.floor(Math.random()*R.it.length)]}while(it[0]===last&&R.it.length>1);last=it[0];cur={r,it}};
+const draw=()=>{const R=m.r[cur.r];app.innerHTML=hud()+`<div class="pan mg">${mgBar()}<div class="prompt">${cur.r?'後半場：':'前半場：'}${R.t}</div><div class="item" id="it">${cur.it[0]}<small>這件貨物要送去哪裡？</small></div><div class="dock">${R.d.map((d,k)=>`<button type="button" data-k="${k}">${d}</button>`).join('')}</div></div>`;
+ app.querySelectorAll('.dock button').forEach(b=>b.onclick=()=>{if(now()<frz)return;const k=+b.dataset.k;if(k===cur.it[1]){mgAdd(20);sfx.ok();pick();draw()}else{mgAdd(-20);sfx.ng();frz=now()+1000;$('#it').classList.add('frz');setTimeout(()=>{if(S.phase==='mini'){pick();draw()}},1000)}})};
+pick();draw();let half=cur.r;mgTick(l=>{const r=l>total/2?0:1;if(r!==half){half=r;if(now()>=frz){pick();draw()}}})}
+function mHero(m){let dq=null,holes=[],frz=0,lastD=-1,lastPop=0;
+const newQ=()=>{let d;do{d=Math.floor(Math.random()*m.deeds.length)}while(d===lastD);lastD=d;dq=m.deeds[d]};
+const pop=()=>{lastPop=now();const pos=shuf([0,1,2,3,4,5,6,7,8]).slice(0,3);const others=shuf(m.who.map((_,i)=>i).filter(i=>i!==dq[1])).slice(0,2);const names=shuf([dq[1],...others]);holes=Array(9).fill(-1);pos.forEach((p,k)=>holes[p]=names[k])};
+const draw=()=>{app.innerHTML=hud()+`<div class="pan mg">${mgBar()}<div class="prompt" id="pr">誰${dq[0]}？</div><div class="holes">${holes.map((h,k)=>`<button type="button" data-k="${k}" class="${h>=0?'up':''}" ${h<0?'tabindex="-1"':''}>${h>=0?m.who[h]:'・'}</button>`).join('')}</div></div>`;
+ app.querySelectorAll('.holes button.up').forEach(b=>b.onclick=()=>{if(now()<frz)return;const h=holes[+b.dataset.k];if(h===dq[1]){mgAdd(30);sfx.ok();newQ();pop();draw()}else{mgAdd(-30);sfx.ng();frz=now()+1000;$('#pr').classList.add('frz')}})};
+newQ();pop();draw();mgTick(()=>{if(now()-lastPop>1400&&now()>=frz){pop();draw()}})}
+// BATTLE
+function curQ(){const s=STAGES[S.cleared];return s.qs[S.queue[0]]}
+function vBattle(){const s=STAGES[S.cleared],q=curQ();if(!S.ord){S.ord=shuf([0,1,2,3]);S.elim=[]}const hpLeft=S.queue.length;
+app.innerHTML=hud()+`<div class="arena" style="--hc:${s.hc}"><div class="ttl">副本 ${S.cleared+1}・${s.name}<small>${s.sub}</small></div><div class="ehp">${[0,1,2].map(k=>`<i class="${k<hpLeft?'':'x'}"></i>`).join('')}</div><div class="mon" id="mon">${rune(s.rune,s.col)}</div>${S.combo>=2?`<div class="combo">${S.combo} COMBO</div>`:''}</div>
+${hot()}<div class="pan qbox"><div class="qt">${q.q}</div><div class="ops">${S.ord.map((o,k)=>`<button type="button" data-o="${o}" ${(S.elim||[]).includes(o)?'class="el" disabled':''}><span>${'ABCD'[k]}</span><span>${q.a[o]}</span></button>`).join('')}</div>
+<div class="row"><span class="sm dim">${S.hint?'線索在課本 <b style="color:var(--gold)">'+q.p+'</b>':'不確定？花 30 金幣查古籍，看線索在課本哪一頁'}</span>${S.hint?'':`<button class="sec sm" id="hint" type="button" ${S.gold<30?'disabled':''}>查古籍（30 金幣）</button>`}</div></div>`;
+app.querySelectorAll('.ops button').forEach(b=>b.onclick=()=>answer(+b.dataset.o,b));
+const h=$('#hint');if(h)h.onclick=()=>{if(S.gold<30)return;S.gold-=30;S.hint=true;toast('book');go()};
+stunCheck()}
+function stunCheck(){const sk=$('#sk');if(sk)sk.onclick=useSkill;const r=S.lock-now();if(r>0){const d=document.createElement('div');const oo=S.oops;d.className='stun'+(oo?' fx-'+oo[1]:'');d.innerHTML=`<div>${oo?'<p class="oq">'+oo[0]+'</p>':'受到反擊！'}硬直中…<br><span style="font-size:28px">${Math.ceil(r/1000)}</span></div>`;document.body.appendChild(d);const t=setInterval(()=>{const x=S.lock-now();if(x<=0){clearInterval(t);d.remove()}else d.querySelector('span').textContent=Math.ceil(x/1000)},200)}}
+function answer(o,btn){if(S.lock>now())return;app.querySelectorAll('.ops button').forEach(b=>b.disabled=true);const qi=S.queue[0];
+if(o===0){btn.classList.add('ok');const ft=!S.tried[qi];S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);S.correct++;if(ft)S.first++;
+ let sc=ft?100+Math.min(100,20*(S.combo-1)):40,gd=10;if(S.bounty){S.bounty=false;sc*=2;gd*=2;addLog('【技能】重金懸賞成功，分數和金幣加倍')}S.en=Math.min(3,(S.en||0)+1);gain(sc,ft?100:40,gd);const crit=S.combo>=3;
+ const m=$('#mon');m.classList.remove('hit');void m.offsetWidth;m.classList.add('hit');floatTxt((crit?'暴擊 ':'')+'-'+sc,crit?'#ffcf4a':'#fff');crit?sfx.crit():sfx.ok();
+ if(S.combo===5)toast('c5');if(S.combo===10)toast('c10');
+ S.queue.shift();S.ord=null;S.hint=false;save();
+ setTimeout(()=>{if(S.queue.length===0){m.classList.add('die');sfx.win();setTimeout(clearStage,800)}else render()},850)}
+else{btn.classList.add('ng');S.tried[qi]=1;S.combo=0;S.wrong++;S.miss++;S.wst=S.wst||{};S.wst[S.cleared]=(S.wst[S.cleared]||0)+1;const oo=((OOPS[S.cleared]||[])[qi]||[])[o-1];S.oops=oo||null;if(S.shield){S.shield=false;addLog('【技能】堅守擋下這次反擊');floatTxt('堅守！','#7ad0ff');if(oo)oopsBanner(oo)}else{S.hp=Math.max(0,S.hp-WR);S.lock=now()+3000;document.querySelector('.hud').classList.add('shake');floatTxt('-'+WR+' HP','#ff6a4d')}
+ sfx.ng();
+ S.queue.push(S.queue.shift());S.ord=null;save();
+ setTimeout(()=>{if(S.hp<=0){die('battle')}else render()},700)}}
+function die(ret){sfx.die();addLog('【系統】HP 歸零，查課本補字才能復活');S.deaths++;S.score=Math.max(0,S.score-100);S.ret=ret;const pool=RV.map((_,i)=>i).filter(i=>!S.rvUsed.includes(i));const p=pool.length?pool:RV.map((_,i)=>i);S.rv=p[Math.floor(Math.random()*p.length)];S.rvUsed.push(S.rv);S.rvFail=0;S.cd=0;S.phase='revive';go()}
+function clearStage(){const i=S.cleared;addLog('【通關】副本 '+(i+1)+'「'+STAGES[i].name+'」攻略完成');const r=Math.min(3,S.miss);S.cards[i]=r;S.loot=i;S.cleared++;if(i===0)toast('first');if(S.miss===0)toast('flaw');if(r===0)toast('leg');if(i===3)toast('ch1');if(i===7)toast('ch2');S.phase='loot';go()}
+// REVIVE
+const norm=s=>s.replace(/\s/g,'').replace(/[，。、！？「」]/g,'').replace(/台/g,'臺').replace(/污/g,'汙').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/／/g,'/');
+function vRevive(){const r=RV[S.rv];const parts=r[0].split(/＿+/);const wait=S.cd-now();
+app.innerHTML=hud()+`<div class="pan rv"><h2>你已陣亡</h2><p class="dim" style="margin:0">復活石需要古籍之力。翻開課本 <b style="color:var(--gold);font-size:20px">${r[2]}</b>，找出這句話缺少的詞：</p>
+<div class="sent">${esc(parts[0])}<u>　　</u>${esc(parts[1]||'')}</div>
+<div class="rvin"><input id="rk" autocomplete="off" placeholder="輸入缺少的詞" ${wait>0?'disabled':''}><button class="pri" id="rb" type="button" ${wait>0?'disabled':''}>${wait>0?'冷卻中 '+Math.ceil(wait/1000)+' 秒':'復活'}</button></div><p class="sm" id="rm" style="margin:0;color:var(--red)">${S.rvFail?'古籍之力不足，請再對照課本。':''}</p></div>`;
+const b=$('#rb'),inp=$('#rk');
+if(wait>0){setTimeout(render,Math.min(1000,wait+20));return}
+const tryIt=()=>{const v=norm(inp.value);if(!v)return;if(r[1].some(k=>norm(k)===v)){S.hp=S.mhp;S.phase=S.ret;S.lock=0;addLog('【系統】復活成功，HP 回滿');toast('rv');sfx.lv();go()}else{S.rvFail++;S.cd=now()+Math.min(30,5+S.rvFail*5)*1000;sfx.ng();go()}};
+b.onclick=tryIt;inp.onkeydown=e=>{if(e.key==='Enter')tryIt()};inp.focus()}
+// LOOT
+function vLoot(){const i=S.loot,s=i<8?STAGES[i]:BOSS,r=S.cards[i],rc=RAR[r];
+app.innerHTML=hud()+`<div class="loot"><h2 style="font-size:28px;color:var(--gold)">${i<8?'副本攻略成功！':'魔王擊破！'}</h2><p class="dim" style="margin:0">${i<8?'頭目掉落了一張歷史卡牌':'時空守護者的卡牌出現了'}（失誤 ${S.miss} 次）</p>
+<div class="card" id="cd" style="--rc:${rc[1]}"><div class="in"><div class="ba">?</div><div class="fa"><span class="rar">${rc[0]}</span><span class="g">${s.card.g}</span><h3>${s.card.n}</h3><p class="sm" style="margin:0">${s.card.t}</p><span class="sm dim">課本 ${s.card.p}</span></div></div></div>
+<button class="pri" id="op" type="button">翻開卡牌</button></div>`;
+$('#op').onclick=()=>{const c=$('#cd');if(!c.classList.contains('open')){c.classList.add('open');r===0?sfx.win():sfx.ok();$('#op').textContent=i<8?'收下，返回地圖':'收下，查看戰績';return}S.phase=i<8?'map':'end';if(i>=8){S.endReason='win';S.doneAt=now()}go()}}
+// BOSS
+function vBoss(){const b=BOSS;const ph=S.bp;let body='';
+if(ph===0){body=`<div class="qt">第一階段：時間封印。依照發生的先後順序，點選事件排好（最早的放第 1 格）。</div>
+<div class="slots">${[0,1,2,3,4,5].map(k=>{const e=S.ordPick[k];return `<button type="button" class="slot ${e!=null?'f':''}" data-k="${k}"><b>${k+1}</b><span>${e!=null?b.ord[e][0]:'<span class="dim sm">空</span>'}</span></button>`}).join('')}</div>
+<div class="pool">${S.ordPool.filter(e=>!S.ordPick.includes(e)).map(e=>`<button type="button" data-e="${e}">${b.ord[e][0]}</button>`).join('')}</div>
+<div class="row"><span class="sm dim">點已放好的格子可以取回。</span><button class="pri" id="sub" type="button" ${S.ordPick.length<6?'disabled':''}>發動封印</button></div>`}
+else{body=`<div class="qt">第二階段：英靈契約。先點人物，再點他的事蹟。有一個事蹟不屬於這五人。</div>
+<div class="who">${b.who.map((w,k)=>`<button type="button" class="${S.mSel===k?'sel':''}" data-w="${k}"><span class="g">${w[1]}</span>${w[0]}</button>`).join('')}</div>
+<div class="deed">${S.mDeeds.map(d=>{const w=Object.keys(S.mAs).find(k=>S.mAs[k]===d);return `<button type="button" data-d="${d}" class="${w!=null?'has':''}"><span>${b.deeds[d]}</span>${w!=null?`<span class="tag">${b.who[w][0]}</span>`:''}</button>`}).join('')}</div>
+<div class="row"><span class="sm dim">已配對 ${Object.keys(S.mAs).length}/5</span><button class="pri" id="sub" type="button" ${Object.keys(S.mAs).length<5?'disabled':''}>締結契約</button></div>`}
+app.innerHTML=hud()+`<div class="arena" style="--hc:${b.hc}"><div class="ttl">最終決戰・${b.name}<small>${b.sub}・課本 ${b.pg}</small></div><div class="ehp">${[0,1].map(k=>`<i class="${k>=ph?'':'x'}" style="width:60px"></i>`).join('')}</div><div class="mon" id="mon">${rune(b.rune,b.col)}</div>${S.combo>=2?`<div class="combo">${S.combo} COMBO</div>`:''}</div>${hot()}<div class="pan qbox">${body}<p class="sm" id="fb" style="margin:0;color:var(--gold)">${S.fb||''}</p></div>`;
+if(ph===0){app.querySelectorAll('.pool button').forEach(x=>x.onclick=()=>{sfx.tap();S.ordPick.push(+x.dataset.e);S.fb='';go()});app.querySelectorAll('.slot.f').forEach(x=>x.onclick=()=>{sfx.tap();S.ordPick.splice(+x.dataset.k,1);go()})}
+else{app.querySelectorAll('.who button').forEach(x=>x.onclick=()=>{sfx.tap();S.mSel=+x.dataset.w;go()});app.querySelectorAll('.deed button').forEach(x=>x.onclick=()=>{const d=+x.dataset.d;const w=Object.keys(S.mAs).find(k=>S.mAs[k]===d);if(w!=null){delete S.mAs[w]}else if(S.mSel>=0){S.mAs[S.mSel]=d;S.mSel=-1}sfx.tap();S.fb='';go()})}
+const sb=$('#sub');if(sb)sb.onclick=bossSubmit;stunCheck()}
+function bossSubmit(){if(S.lock>now())return;let ok,n;
+if(S.bp===0){n=S.ordPick.filter((e,k)=>e===k).length;ok=n===6}else{n=[0,1,2,3,4].filter(k=>S.mAs[k]===k).length;ok=n===5}
+if(ok){const ft=S.bossMiss===0;S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);S.correct++;if(ft)S.first++;let sc=ft?300:120,gd=30;if(S.bounty){S.bounty=false;sc*=2;gd*=2;addLog('【技能】重金懸賞成功，分數和金幣加倍')}S.en=Math.min(3,(S.en||0)+1);gain(sc,ft?300:120,gd);
+ const m=$('#mon');m.classList.add('hit');floatTxt('-'+sc+'  封印成功','#ffcf4a');sfx.crit();S.fb='';
+ if(S.bp===0){S.bp=1;S.cardMiss=S.bossMiss;S.bossMiss=0;save();setTimeout(render,900)}else{const tot=(S.cardMiss||0)+S.bossMiss;S.miss=tot;save();m.classList.add('die');sfx.win();setTimeout(()=>{S.cards[8]=Math.min(3,tot);S.loot=8;S.cleared=9;toast('boss');if(tot===0)toast('leg');S.phase='loot';go()},900)}}
+else{S.combo=0;S.wrong++;S.bossMiss++;S.wst=S.wst||{};S.wst[8]=(S.wst[8]||0)+1;const bl=S.bp===0?BOOPS:BOOPS2;const oo=bl[Math.floor(Math.random()*bl.length)];S.oops=oo;const blk=S.shield;if(blk){S.shield=false;addLog('【技能】堅守擋下這次反擊');oopsBanner(oo)}else{S.hp=Math.max(0,S.hp-WR);S.lock=now()+4000}S.fb=S.bp===0?`封印失敗！6 個位置中只有 ${n} 個正確。`:`契約失敗！5 組中只有 ${n} 組正確。`;
+ if(S.bp===0){S.ordPool=shuf(S.ordPool);S.ordPick=[]}else{S.mDeeds=shuf(S.mDeeds)}
+ if(!blk){document.querySelector('.hud').classList.add('shake');floatTxt('-'+WR+' HP','#ff6a4d')}else floatTxt('堅守！','#7ad0ff');sfx.ng();save();setTimeout(()=>{if(S.hp<=0)die('boss');else render()},700)}}
+// END
+function vEnd(){ended=true;const f=Math.min(1,S.score/MAXSC);const rk=RANKS.find(r=>f>=r[0]);const used=Math.min(S.min*60000,(S.doneAt||now())-S.startAt);const acc=S.correct+S.wrong?Math.round(S.correct/(S.correct+S.wrong)*100):0;
+const msg=S.endReason==='win'?'你擊敗了時空裂縫魔王，成功回到現代！':`時間到！你攻略到第 ${Math.min(S.cleared+1,9)} 個關卡（已攻略 ${S.cleared}/9）。`;
+app.innerHTML=`<div class="res"><div class="portal" style="width:min(180px,40vw);margin:0 auto">${rune(rk[1][0],rk[2])}</div><div class="dim">${esc(S.seat)} 號・${esc(S.name)}・${CLS.find(c=>c.id===S.cls).n} Lv${lvl(S.xp)}</div><div class="rank" style="color:${rk[2]}">${rk[1]}段位</div><p style="margin:0">${msg}</p>
+${(()=>{const e=ending();return `<div class="pan endg"><div class="et">${e[0]}</div><p style="margin:0">${e[1]}</p><p class="sm dim" style="margin:0">${e[2]}</p></div>`})()}<div class="stats"><div>分數<b>${S.score}</b></div><div>攻略進度<b>${S.cleared}/9</b></div><div>答對率<b>${acc}%</b></div><div>一次答對<b>${S.first}/26</b></div><div>最高連擊<b>${S.maxCombo}</b></div><div>陣亡次數<b>${S.deaths}</b></div><div>用時<b>${mmss(used)}</b></div><div>支線小遊戲<b>${Object.keys(S.mg||{}).length}/3</b></div><div>成就<b>${Object.keys(S.ach).length}/11</b></div></div>
+<div class="pan"><div class="sm dim" style="margin-bottom:8px">歷史卡牌圖鑑</div><div class="cards">${[...STAGES,BOSS].map((s,i)=>`<span style="${S.cards[i]!=null?'--rc:'+RAR[S.cards[i]][1]:''}" title="${s.card.n}">${S.cards[i]!=null?s.card.g:'?'}</span>`).join('')}</div></div>
+<p class="sm dim" style="margin:0">請把這個畫面給老師看。</p><button class="sec" id="again" type="button">重新挑戰</button></div>`;
+$('#again').onclick=()=>{const b=$('#again');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='確定要清除這次戰績？再按一次';return}const m=S.min;S=fresh(m);ended=false;go()}}
+S=load()||fresh(20);
+render();
+tick=setInterval(()=>{if(!S||S.phase==='login'||S.phase==='end')return;const left=S.endAt-now();if(left<=0){document.querySelectorAll('.stun').forEach(e=>e.remove());finish('time');return}const c=$('#clk');if(c){c.firstChild.nodeValue=mmss(left);c.classList.toggle('low',left<180000)}},250);
+}
+</script>
+</body>
+</html>
