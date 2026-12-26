@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海岸航線</title>
+<meta name="claude:search" content="國小五年級社會 4-2 沿海的利用 闖關遊戲：學生當科考船見習船長，沿西部、北部、東部、南部海岸環島航行，每個航段答對 3 題才能前進。答錯會撞上暗礁、被鎖住倒數並換一題新題目，亂點無法過關。題型有選擇、判斷加理由、因果排序、配對、找錯和點圖，最後要交出返港報告，拿到個人航海日誌。航海圖紙質風格。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#f2e8d0;--paper2:#e6d8b8;--ink:#1c2a40;--sea:#3d7ea6;--sea2:#9cc3d8;--rust:#b8462e;--brass:#a77b2c;--ok:#2e7d5b;--line:#c9b68c}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;color:var(--ink);background:var(--paper);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;background-position:-1px -1px;font:18px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 55%,#8a6d3b33);pointer-events:none}
+main{position:relative;max-width:880px;margin:0 auto;padding:14px max(14px,4vw) 48px}
+h1{font:900 clamp(34px,7.5vw,58px)/1.05 "Noto Serif TC",serif;margin:10px 0 6px;letter-spacing:2px}
+h2{font:900 clamp(24px,5vw,34px)/1.15 "Noto Serif TC",serif;margin:6px 0 8px}
+p{margin:6px 0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;border-bottom:2px solid var(--ink);padding-bottom:6px;font-variant-numeric:tabular-nums}
+.bar b{font-weight:900}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px}
+.tag{display:inline-block;border:2px solid var(--ink);padding:1px 10px;font-size:14px;font-weight:700;letter-spacing:2px;background:var(--paper)}
+.panel{background:#fbf6e9;border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:18px 20px;margin-top:16px}
+.q{font-size:clamp(21px,4.4vw,27px);line-height:1.4;font-weight:700;margin:6px 0 14px}
+button{font:inherit;cursor:pointer;color:var(--ink);background:#fff;border:2px solid var(--ink);min-height:54px;padding:10px 18px;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--sea);outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.go{background:var(--rust);color:#fff;font-weight:900;font-size:21px;letter-spacing:2px}
+.opts{display:grid;gap:12px}
+.opts button{text-align:left;font-size:20px}
+.opts button .k{display:inline-block;width:1.8em;font-weight:900;color:var(--sea)}
+.ox{grid-template-columns:1fr 1fr}.ox button{text-align:center;font:900 46px/1 "Noto Serif TC",serif;min-height:100px}
+.right{background:#d6efe2!important;border-color:var(--ok)!important}
+.wrong{background:#f7d9d0!important;border-color:var(--rust)!important;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.hull{display:inline-flex;gap:4px;vertical-align:middle}.hull i{width:16px;height:16px;border:2px solid var(--ink);transform:rotate(45deg);background:var(--sea)}.hull i.off{background:transparent;opacity:.5}
+.chart{width:100%;max-width:560px;display:block;margin:8px auto 0}
+.legs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.leg{border:2px solid var(--ink);padding:6px;text-align:center;font-size:14px;background:#fbf6e9}
+.leg b{display:block;font:900 18px/1.3 "Noto Serif TC",serif}
+.leg.done{background:var(--ink);color:var(--paper)}.leg.now{background:#f3d9a0}
+.reef{border:3px solid var(--rust);background:#fbe9e3;padding:16px;margin-top:12px}
+.reef h3{margin:0 0 6px;color:var(--rust);font:900 24px/1.2 "Noto Serif TC",serif;letter-spacing:2px}
+.count{font:900 52px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--rust)}
+.slots{display:grid;gap:8px;margin:8px 0 14px}
+.slot{border:2px dashed var(--ink);min-height:52px;padding:10px 12px;display:flex;align-items:center;gap:10px;background:#fff8}
+.slot .n{font:900 22px/1 "Noto Serif TC",serif;color:var(--sea);width:1.4em}
+.tiles{display:grid;gap:10px}.tiles button{text-align:left}
+.tiles button.used{opacity:.3;pointer-events:none}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.pairs .col{display:grid;gap:10px;align-content:start}
+.pairs button{text-align:left;font-size:18px;min-height:64px}
+.pairs button.sel{background:#f3d9a0}
+.c0{border-left:12px solid #3d7ea6!important}.c1{border-left:12px solid #b8462e!important}.c2{border-left:12px solid #a77b2c!important}
+.scene{width:100%;height:auto;display:block;border:2px solid var(--ink);margin:6px 0 10px;background:var(--sea2)}
+.zone{cursor:pointer}.zone circle{fill:#fff6;stroke:var(--ink);stroke-width:3;stroke-dasharray:7 5}.zone:hover circle,.zone:focus-visible circle{fill:#fffc}
+.zone.wrong circle{fill:#f7d9d0;stroke:var(--rust)}.zone.right circle{fill:#d6efe2;stroke:var(--ok)}
+.log{display:grid;gap:10px}.log button{text-align:left;font-family:"Noto Serif TC",serif;font-size:19px;background:#fffdf6}
+.log button .d{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--brass);display:block}
+table.rep{width:100%;border-collapse:collapse;font-size:17px}
+.rep th,.rep td{border:2px solid var(--ink);padding:8px;text-align:left;vertical-align:middle}
+.rep th{background:var(--ink);color:var(--paper);font-weight:700}
+.rep select{font:inherit;font-size:17px;width:100%;min-height:46px;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:4px 6px}
+.form{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:10px 0}
+.form label{font-size:14px;font-weight:700;display:grid;gap:4px}
+.form input{font:inherit;font-size:20px;border:2px solid var(--ink);padding:8px 10px;background:#fff;color:var(--ink)}
+.rules{margin:8px 0 0;padding-left:1.2em}.rules li{margin:4px 0}
+.cert{background:#fbf6e9;border:3px double var(--ink);outline:2px solid var(--ink);outline-offset:6px;padding:22px;margin-top:22px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats div{border:2px solid var(--ink);padding:8px;text-align:center;font-size:13px}
+.stats b{display:block;font:900 26px/1.2 ui-monospace,Menlo,Consolas,monospace}
+.stamp{display:inline-block;border:4px solid var(--rust);color:var(--rust);padding:4px 14px;font:900 22px/1.3 "Noto Serif TC",serif;transform:rotate(-6deg);letter-spacing:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.small{font-size:14px}
+.ship{transition:transform 1.2s ease-in-out}
+@media (max-width:560px){.form{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pairs button{font-size:16px}.rep{font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"><h1>海岸航線</h1><p>載入中…</p></main>
+<script>
+{
+const LEGS=[
+{id:'w',dir:'西部',name:'沙洲潟湖航段',page:'p.86',pos:[62,212],
+ brief:'第一段沿著西部海岸北上。這裡水淺、沙洲多，答錯就會擱淺撞礁。',
+ qs:[
+ {t:'mc',q:'濁水溪每年把大量泥沙沖到下游，這些泥沙最後讓西部海邊出現什麼？',o:['一片片沙灘和沙洲','彎曲的岬角和海灣','陡峭的海岸斷崖','大片的珊瑚礁'],h:'找「河口」和「堆積」'},
+ {t:'mc',q:'和其他地方比起來，臺灣西部海岸的地形有什麼特色？',o:['地形較平緩','海岸陡峭','海岸線曲折','多珊瑚礁'],h:'找西部地形的形容詞'},
+ {t:'mc',q:'早期移民怎麼利用西部海岸？',o:['製鹽、養殖牡蠣','開墾梯田','建造天然良港','設立國家公園'],h:'找早期移民在海邊做的兩件事'},
+ {t:'ox',q:'「北門潟湖的牡蠣品質好，是因為潟湖的海水溫暖又乾淨。」',a:1,r:['潟湖裡鹹水和淡水交互作用','潟湖四周海岸陡峭，沒人打擾','潟湖凹進陸地，可以躲避風雨'],h:'找北門潟湖和牡蠣那一段'},
+ {t:'order',q:'一粒泥沙從山上到海邊的旅程，依先後排出來。',o:['上游的泥沙被河水一路沖下','泥沙到了河口停下來，越積越多','海邊冒出沙灘和沙洲'],h:'想想泥沙從哪裡來、停在哪裡'},
+ {t:'log',q:'這是西部航段的航海日誌，哪一句寫錯了？',o:['這段海岸陡峭，船很難靠岸登陸','這段海岸地形較平緩','河口外的沙洲是泥沙一點一點堆出來的','早期移民在這裡製鹽、養牡蠣'],h:'比對西部和東部海岸的差別'}
+ ]},
+{id:'n',dir:'北部',name:'岬角海灣航段',page:'p.87',pos:[190,40],
+ brief:'第二段繞過北部海岸。這裡海岸線彎彎曲曲，要找對避風的地方。',
+ qs:[
+ {t:'tap',q:'颱風快來了！船要躲進哪一個位置最安全？',h:'找「凹進陸地」的地形'},
+ {t:'mc',q:'海岸向海突出的尖端，叫做什麼？',o:['岬角','海灣','沙洲','潟湖'],h:'找「突出」那個名詞'},
+ {t:'mc',q:'北部海岸有什麼特色？',o:['海岸線曲折，有許多天然良港','地形平緩，沙洲、潟湖多','海岸陡峭，有山脈阻隔','海水溫暖，有珊瑚礁'],h:'看北部海岸的海岸線長怎樣'},
+ {t:'ox',q:'「人口增加以後，西部的開發逐漸往南移動。」',a:1,r:['開發是逐漸往北移動','開發是逐漸往東移動','開發是逐漸往山區移動'],h:'找「人口增加」那一句'},
+ {t:'pair',q:'把左邊的地形和右邊的說明配成對。',L:['岬角','海灣','北部海岸'],R:['伸進海裡，三面都是海水','兩側有陸地擋浪，船好停靠','海岸線彎彎曲曲，港口多'],h:'岬角和海灣剛好相反'},
+ {t:'log',q:'這是北部航段的航海日誌，哪一句寫錯了？',o:['岬角三面環海，是漁船避颱風的好地方','北部的海岸線很曲折','深澳漁港就蓋在海灣裡','北部有許多天然良港'],h:'分清楚哪個突出、哪個凹進去'}
+ ]},
+{id:'e',dir:'東部',name:'斷崖梯田航段',page:'p.88',pos:[236,182],
+ brief:'第三段沿東部海岸南下。懸崖貼著海，要想想為什麼這裡比較晚開發。',
+ qs:[
+ {t:'mc',q:'清代移民大多在西部落腳，很少直接搭船到花蓮、臺東沿岸，最直接的原因是什麼？',o:['懸崖緊貼著海，船找不到地方靠岸','沙洲太多，船隻開不進來','海水太溫暖，不適合捕魚','海灣太多，風浪太大'],h:'找東部海岸的地形和登陸'},
+ {t:'mc',q:'哪一種天然屏障，讓東部不容易和西部交流？',o:['山脈','潟湖','沙洲','海灣'],h:'找「天然屏障」'},
+ {t:'mc',q:'花蓮豐濱的居民，在沿岸被抬升的階地上做什麼？',o:['開墾梯田','挖埤塘蓄水','曬鹽','養殖牡蠣'],h:'找豐濱的照片說明'},
+ {t:'order',q:'把東部海岸的因果關係排出正確順序。',o:['懸崖臨海、中央山脈擋路','大批移民很晚才來','保留許多自然生態與環境'],h:'先找原因，再找結果'},
+ {t:'ox',q:'「東部因為比較晚開發，保留了許多自然生態。」',a:0,r:['開發得少，環境被改變得也少','東部的海水最溫暖、乾淨','東部有鹹水和淡水交互作用'],h:'找東部晚開發帶來的結果'},
+ {t:'log',q:'這是東部航段的航海日誌，哪一句寫錯了？',o:['東部很早就大量開發，蓋滿了港口','東部的海岸很陡峭','山脈是東西部交流的天然屏障','豐濱居民在階地上開墾梯田'],h:'東部開發是早還是晚？'}
+ ]},
+{id:'s',dir:'南部',name:'珊瑚礁航段',page:'p.88–89',pos:[150,352],
+ brief:'最後一段來到南部。海水清澈，但礁石很多，小心靠岸。',
+ qs:[
+ {t:'mc',q:'南部能形成珊瑚礁海岸，是因為什麼？',o:['屬於熱帶，海水溫暖又乾淨','鹹水和淡水交互作用','河口泥沙帶來很多養分','海岸線曲折，海灣很多'],h:'找珊瑚生長需要的海水條件'},
+ {t:'mc',q:'珊瑚礁海岸過去為什麼比較晚開發？',o:['礁岸地形不容易上岸','山脈阻隔，交通不便','泥沙太多，船隻擱淺','海灣太多，不好蓋房子'],h:'找礁岸和上岸'},
+ {t:'mc',q:'為了保護珊瑚礁生態，南部設立了什麼？',o:['墾丁國家公園','野柳地質公園','太平山森林遊樂區','北門潟湖養殖區'],h:'找保護珊瑚礁的地方'},
+ {t:'ox',q:'「珊瑚礁海岸很容易上岸，所以很早就開發了。」',a:1,r:['礁岸不容易上岸，開發比較晚','珊瑚礁海岸早就蓋滿漁港','南部被山脈擋住，所以不能開發'],h:'找珊瑚礁海岸開發的早晚'},
+ {t:'pair',q:'把左邊的關鍵字和右邊的說明配成對。',L:['珊瑚','礁岸','墾丁國家公園'],R:['需要溫暖、乾淨的海水','不容易上岸，開發較晚','保護珊瑚礁生態'],h:'每個關鍵字課本上都有一句說明'},
+ {t:'log',q:'這是南部航段的航海日誌，哪一句寫錯了？',o:['珊瑚最喜歡鹹淡水交會的潟湖','南部屬於熱帶氣候區','珊瑚需要溫暖、乾淨的海水','墾丁國家公園保護珊瑚礁'],h:'鹹淡水交會是哪一種海岸？'}
+ ]}
+];
+const REPORT={
+ land:['沙洲、潟湖','岬角、海灣','海岸陡峭','珊瑚礁'],
+ use:['製鹽、養牡蠣','天然良港、漁港','階地上開墾梯田','設國家公園保護'],
+};
+const LOCK=[10,15,20],WRECK=30,NEED=3;
+const KEY='ABCD';
+let st={scr:'start',name:'',seat:'',leg:0,ord:[],ptr:0,got:0,hits:0,lock:0,why:'',perm:null,step:0,pick:[],sel:-1,link:{},ok:0,reefs:0,wrecks:0,t0:0,t1:0,rep:{},repPerm:null,repTries:0,lastWrong:null};
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rng=n=>shuf([...Array(n).keys()]);
+const leg=()=>LEGS[st.leg];
+const cur=()=>leg().qs[st.ord[st.ptr%st.ord.length]];
+const bar=()=>`<div class="bar"><span><span class="tag">航海任務</span>　Claude Duet 4-2沿海利用 p.86–89</span><span>${st.name?'船長 <b>'+esc(st.seat)+'號 '+esc(st.name)+'</b>　':''}已完成航段 <b>${Math.min(st.leg,4)}/4</b></span></div>`;
+const hull=()=>`<span class="hull" aria-label="船體還剩 ${3-st.hits} 格">${[0,1,2].map(i=>`<i class="${i<st.hits?'off':''}"></i>`).join('')}</span>`;
+
+function chartSvg(){
+ const pts=[[110,300],...LEGS.map(l=>l.pos),[118,330]];
+ const route='M'+pts.map(p=>p.join(' ')).join(' L');
+ const shipAt=st.leg>=4?pts[5]:st.leg===0?pts[0]:LEGS[st.leg-1].pos;
+ return `<svg class="chart" viewBox="0 0 300 400" role="img" aria-label="環島航線圖，目前在${st.leg>=4?'返港':LEGS[st.leg].dir+'航段'}">
+ <rect width="300" height="400" fill="#9cc3d8" stroke="#1c2a40" stroke-width="3"/>
+ ${[50,100,150,200,250].map(x=>`<path d="M${x} 0V400" stroke="#1c2a4022"/>`).join('')}${[80,160,240,320].map(y=>`<path d="M0 ${y}H300" stroke="#1c2a4022"/>`).join('')}
+ <path d="M188 14c26 6 38 26 34 54-6 46-16 96-26 144-10 50-22 100-34 152-8 16-20 10-22-8-6-32-26-52-46-82-22-34-30-70-22-110 10-46 44-90 80-118 12-10 22-32 36-32z" fill="#e6d8b8" stroke="#1c2a40" stroke-width="3"/>
+ <path d="M176 60c10 40 8 120-6 220" stroke="#a77b2c" stroke-width="10" stroke-linecap="round" fill="none" opacity=".55"/>
+ <path d="${route}" fill="none" stroke="#1c2a40" stroke-width="3" stroke-dasharray="8 6"/>
+ ${LEGS.map((l,i)=>`<g transform="translate(${l.pos[0]} ${l.pos[1]})"><circle r="17" fill="${i<st.leg?'#1c2a40':i===st.leg?'#b8462e':'#fbf6e9'}" stroke="#1c2a40" stroke-width="3"/><text y="6" text-anchor="middle" font-size="16" font-weight="900" fill="${i<=st.leg?'#fff':'#1c2a40'}">${i<st.leg?'✓':l.dir[0]}</text></g>`).join('')}
+ <g transform="translate(250 50)"><circle r="26" fill="#fbf6e9" stroke="#1c2a40" stroke-width="2"/><path d="M0-22L6 0 0 22-6 0z" fill="#b8462e"/><text y="-30" text-anchor="middle" font-size="13" font-weight="900" fill="#1c2a40">N</text></g>
+ <g class="ship" transform="translate(${shipAt[0]+18} ${shipAt[1]-22})"><path d="M-14 6h28l-6 8h-16z" fill="#1c2a40"/><path d="M0-14v20M0-14l11 14H0" fill="#fbf6e9" stroke="#1c2a40" stroke-width="2"/></g>
+ <text x="150" y="392" text-anchor="middle" font-size="12" fill="#1c2a40" font-family="ui-monospace,monospace">航線：西 → 北 → 東 → 南 → 返港</text>
+ </svg>`}
+function legsRow(){return `<div class="legs">${LEGS.map((l,i)=>`<div class="leg ${i<st.leg?'done':i===st.leg?'now':''}">${l.dir}<b>${l.name.replace('航段','')}</b>${i<st.leg?'已通過':i===st.leg?'下一站':'未解鎖'}</div>`).join('')}</div>`}
+
+const T={
+start:()=>`${bar()}<h1>海岸航線</h1><p style="font-size:20px">你是科考船「海研五號」的見習船長。任務：沿著臺灣海岸環島一圈，調查四種海岸，最後交出返港報告。</p>
+<div class="panel"><h2 style="font-size:24px">出航規則</h2><ol class="rules">
+<li>航線固定：西部 → 北部 → 東部 → 南部，一段一段解鎖。</li>
+<li>每個航段要<b>答對 3 題</b>才能前進。題型每題都不一樣。</li>
+<li>答錯就<b>撞上暗礁</b>：畫面會鎖住倒數，並告訴你回課本哪一頁找。解鎖後會<b>換一題新的</b>，不能用刪去法猜。</li>
+<li>同一航段撞礁 3 次，船要拖回港修理 ${WRECK} 秒，這個航段重新開始。</li>
+<li>最後的返港報告要全部正確才算完成任務。亂點的人只會一直被鎖住，<b>翻課本最快</b>。</li>
+</ol>
+<div class="form"><label>船長姓名<input id="nm" autocomplete="off" maxlength="12" value="${esc(st.name)}"></label><label>座號<input id="seat" inputmode="numeric" autocomplete="off" maxlength="3" value="${esc(st.seat)}"></label></div>
+<p class="small">名字和座號會印在最後的航海日誌上，給老師檢查。</p>
+<div class="row"><button class="go" id="go">領取航海圖，出航</button><span class="small" id="warn" role="status"></span></div></div>`,
+chart:()=>{const done=st.leg>=4;return `${bar()}<h2>${done?'四個航段都完成了':'下一站：'+leg().dir+'・'+leg().name}</h2><p>${done?'把調查結果整理成返港報告，交給港務局。':esc(leg().brief)+'（課本 '+leg().page+'）'}</p>${chartSvg()}${legsRow()}<div class="row">${done?'<button class="go" id="toRep">撰寫返港報告</button>':'<button class="go" id="sail">啟航：'+leg().dir+'航段</button>'}</div>`},
+q:()=>{const l=leg(),q=cur(),locked=Date.now()<st.lock;
+ const head=`${bar()}<div class="row" style="justify-content:space-between;margin-top:8px"><span class="tag">${l.dir}・${l.name}</span><span>進度 <b class="mono">${st.got}/${NEED}</b>　船體 ${hull()}</span></div>`;
+ if(locked)return head+`<div class="reef" role="alert"><h3>⚠ 撞上暗礁！</h3><p>${esc(st.why)}</p><p>回課本 <b>${l.page}</b> 查一查：${esc(st.lastHint||'')}</p><p class="count mono" id="cd">${Math.ceil((st.lock-Date.now())/1000)}</p><p class="small">倒數結束後會換一題新的題目。</p></div>`;
+ return head+`<div class="panel">${body(q)}</div>`},
+wreck:()=>`${bar()}<div class="reef" role="alert"><h3>⚠ 船艙進水，拖回港修理</h3><p>${leg().dir}航段撞礁 3 次了。這個航段要重新開始，題目也會重新抽。</p><p>修船時間，先把課本 <b>${leg().page}</b> 讀一遍：${esc(st.lastHint||'')}</p><p class="count mono" id="cd">${Math.max(0,Math.ceil((st.lock-Date.now())/1000))}</p></div>`,
+arrive:()=>{const l=LEGS[st.leg-1];return `${bar()}<h2>${l.dir}航段　調查完成</h2>${chartSvg()}<div class="row"><span class="stamp">${l.dir}・通過</span><span>這一段撞礁 <b>${st.lastHits}</b> 次</span></div><div class="row"><button class="go" id="next">${st.leg>=4?'看航線圖':'繼續航行'}</button></div>`},
+rep:()=>{const locked=Date.now()<st.lock;
+ return `${bar()}<h2>返港報告</h2><p>港務局要你交出四種海岸的調查結果。每一格都要正確，報告才會被接受；有錯只會退件，不會告訴你錯在哪。</p>
+ ${locked?`<div class="reef" role="alert"><h3>報告被退件</h3><p>有地方寫錯了。回課本 p.86–89 一格一格對照。</p><p class="count mono" id="cd">${Math.ceil((st.lock-Date.now())/1000)}</p></div>`:''}
+ <div class="panel" style="padding:12px"><table class="rep"><thead><tr><th>海岸</th><th>地形特色</th><th>人們怎麼利用或保護</th></tr></thead><tbody>
+ ${LEGS.map((l,i)=>`<tr><td><b>${l.dir}</b></td>${['land','use'].map(k=>`<td><select data-r="${k}${i}" aria-label="${l.dir}${k==='land'?'地形特色':'利用方式'}" ${locked?'disabled':''}><option value="">請選擇</option>${st.repPerm[k].map(j=>`<option value="${j}" ${st.rep[k+i]==String(j)?'selected':''}>${REPORT[k][j]}</option>`).join('')}</select></td>`).join('')}</tr>`).join('')}
+ </tbody></table></div><div class="row"><button class="go" id="submit" ${locked?'disabled':''}>送出報告</button><span class="small" id="warn" role="status">已送出 ${st.repTries} 次</span></div>`},
+win:()=>{const acc=st.ok+st.reefs?Math.round(st.ok/(st.ok+st.reefs)*100):0,sec=Math.round((st.t1-st.t0)/1000);
+ const grade=st.reefs===0&&st.repTries<=1?'王牌船長：全程零撞礁':st.reefs<=3&&st.repTries<=2?'穩健船長：偶爾撞礁，很快修正':'見習船長：下次出航前先翻課本';
+ const d=new Date(st.t1);
+ return `${bar()}<div class="cert"><div class="row" style="justify-content:space-between;margin-top:0"><span class="tag">航海日誌</span><span class="mono small">${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span></div>
+ <h1 style="font-size:clamp(28px,6vw,44px)">任務完成：臺灣海岸環島調查</h1><p style="font-size:22px">船長 <b>${esc(st.seat)}號 ${esc(st.name)}</b></p>
+ <div class="stats"><div>答對率<b>${acc}%</b></div><div>撞礁次數<b>${st.reefs}</b></div><div>報告送出<b>${st.repTries}</b></div><div>航行時間<b>${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</b></div></div>
+ <p><span class="stamp">${grade.split('：')[0]}</span>　${grade.split('：')[1]}</p>
+ <table class="rep" style="margin-top:14px"><thead><tr><th>海岸</th><th>地形特色</th><th>利用或保護</th></tr></thead><tbody>${LEGS.map((l,i)=>`<tr><td>${l.dir}</td><td>${REPORT.land[i]}</td><td>${REPORT.use[i]}</td></tr>`).join('')}</tbody></table>
+ <p class="small" style="margin-top:12px">請把這個畫面給老師檢查。課本 p.86–89。</p></div><div class="row"><button id="again">重新出航</button></div>`}
+};
+
+function body(q){
+ const L=leg();
+ if(q.t==='mc'){return `<p class="q">${q.q}</p><div class="opts">${st.perm.map((j,k)=>`<button data-a="${j}"><span class="k">${KEY[k]}</span>${q.o[j]}</button>`).join('')}</div>`}
+ if(q.t==='ox'){
+  if(st.step===0)return `<p class="small">第 1 步：判斷對錯</p><p class="q">${q.q}</p><div class="opts ox"><button data-ox="0" aria-label="對">O</button><button data-ox="1" aria-label="錯">X</button></div>`;
+  return `<p class="small">第 2 步：說出理由（兩步都對才算過）</p><p class="q">${q.q}<br>你判斷 <b>${q.a?'X 錯':'O 對'}</b>，${q.a?'正確的說法是什麼？':'為什麼？'}</p><div class="opts">${st.perm.map((j,k)=>`<button data-a="${j}"><span class="k">${KEY[k]}</span>${q.r[j]}</button>`).join('')}</div>`}
+ if(q.t==='log'){return `<p class="q">${q.q}</p><div class="log">${st.perm.map((j,k)=>`<button data-a="${j}"><span class="d">${L.dir}航段 第${k+1}筆紀錄</span>${q.o[j]}</button>`).join('')}</div>`}
+ if(q.t==='order'){const placed=st.pick;return `<p class="q">${q.q}</p><div class="slots">${[0,1,2].map(i=>`<div class="slot"><span class="n">${i+1}</span>${placed[i]!=null?q.o[placed[i]]:''}</div>`).join('')}</div><div class="tiles">${st.perm.map(j=>`<button data-o="${j}" class="${placed.includes(j)?'used':''}">${q.o[j]}</button>`).join('')}</div><div class="row"><button id="clr" ${placed.length?'':'disabled'}>重排</button><span class="small">依序點選，排滿 3 格會自動檢查。</span></div>`}
+ if(q.t==='pair'){const used=Object.values(st.link).map(Number);const n=Object.keys(st.link).length;
+  return `<p class="q">${q.q}</p><p class="small">先點左邊一個，再點右邊和它配對的說明。點錯可以按「重配」。</p><div class="pairs"><div class="col">${q.L.map((t,i)=>`<button data-pl="${i}" class="${st.sel===i?'sel':''} ${st.link[i]!=null?'c'+i:''}">${t}</button>`).join('')}</div><div class="col">${st.perm.map(j=>{const owner=Object.keys(st.link).find(k=>st.link[k]==j);return `<button data-pr="${j}" class="${owner!=null?'c'+owner:''}">${q.R[j]}</button>`}).join('')}</div></div><div class="row"><button id="clr" ${n?'':'disabled'}>重配</button><button class="go" id="chk" ${n===3?'':'disabled'}>確認配對</button></div>`}
+ if(q.t==='tap'){return `<p class="q">${q.q}</p><svg class="scene" viewBox="0 0 400 220" role="group" aria-label="北部海岸地圖，有 A、B、C、D 四個位置">
+  <rect width="400" height="220" fill="#9cc3d8"/>
+  <path d="M0 0H400V70C370 70 360 150 320 150 285 150 290 80 250 80 215 80 220 175 175 175 135 175 140 95 105 95 70 95 60 160 30 160 15 160 5 120 0 120Z" fill="#e6d8b8" stroke="#1c2a40" stroke-width="3"/>
+  <text x="200" y="30" text-anchor="middle" font-size="16" fill="#1c2a40" font-weight="700">陸　地</text><text x="200" y="210" text-anchor="middle" font-size="14" fill="#1c2a40">← 外　海 →</text>
+  ${[[175,186,'A'],[250,98,'B'],[320,165,'C'],[60,200,'D']].map((z,k)=>`<g class="zone" data-z="${k}" tabindex="0" role="button" aria-label="位置 ${z[2]}"><circle cx="${z[0]}" cy="${z[1]}" r="22"/><text x="${z[0]}" y="${z[1]+7}" text-anchor="middle" font-size="20" font-weight="900" fill="#1c2a40">${z[2]}</text></g>`).join('')}
+ </svg>`}
+ return ''}
+
+function newQ(){const q=cur();st.step=0;st.pick=[];st.sel=-1;st.link={};
+ const n=q.t==='mc'||q.t==='log'?4:q.t==='ox'?3:q.t==='order'||q.t==='pair'?3:0;st.perm=n?rng(n):null}
+function startLeg(){st.ord=rng(leg().qs.length);st.ptr=0;st.got=0;st.hits=0;newQ()}
+let timer=null,busy=false;
+function show(s){st.scr=s;busy=false;clearInterval(timer);app.innerHTML=T[s]();window.scrollTo(0,0);bind();
+ const cd=document.getElementById('cd');
+ if(cd){timer=setInterval(()=>{const left=Math.ceil((st.lock-Date.now())/1000);if(left<=0){clearInterval(timer);if(st.scr==='wreck'){startLeg();show('q')}else show(st.scr)}else cd.textContent=left},250)}}
+function right(el){if(busy)return;busy=true;el?.classList.add('right');app.querySelectorAll('.panel button,.zone').forEach(b=>{b.disabled=true;b.style.pointerEvents='none'});st.ok++;st.got++;
+ setTimeout(()=>{if(st.got>=NEED){st.lastHits=st.hits;st.leg++;if(st.leg<LEGS.length)startLeg();show('arrive')}else{st.ptr++;newQ();show('q')}},650)}
+function wrong(el,why){if(busy)return;busy=true;el?.classList.add('wrong');const q=cur();st.reefs++;st.hits++;st.lastHint=q.h;st.why=why||'這一題答錯了。';
+ app.querySelectorAll('.panel button,.zone').forEach(b=>{b.disabled=true;b.style.pointerEvents='none'});
+ setTimeout(()=>{if(st.hits>=3){st.wrecks++;st.lock=Date.now()+WRECK*1000;show('wreck')}else{st.lock=Date.now()+LOCK[st.hits-1]*1000;st.ptr++;newQ();show('q')}},700)}
+function bind(){
+ const $=s=>app.querySelector(s),$$=s=>app.querySelectorAll(s);
+ const on=(el,fn)=>{if(!el)return;el.addEventListener('click',()=>fn(el));if(el.tagName!=='BUTTON')el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn(el)}})};
+ $('#nm')?.addEventListener('input',e=>st.name=e.target.value.trim());
+ $('#seat')?.addEventListener('input',e=>st.seat=e.target.value.trim());
+ on($('#go'),()=>{if(!st.name||!st.seat){document.getElementById('warn').textContent='請先寫上姓名和座號。';return}st.t0=st.t0||Date.now();st.leg=0;startLeg();show('chart')});
+ on($('#sail'),()=>show('q'));
+ on($('#next'),()=>show('chart'));
+ on($('#toRep'),()=>{if(!st.repPerm)st.repPerm={land:rng(4),use:rng(4)};show('rep')});
+ on($('#again'),()=>{st=Object.assign(st,{scr:'start',leg:0,ok:0,reefs:0,wrecks:0,t0:0,t1:0,rep:{},repPerm:null,repTries:0,lock:0});show('start')});
+ const q=st.scr==='q'?cur():null;
+ $$('[data-a]').forEach(b=>on(b,el=>{const j=+el.dataset.a;
+  if(q.t==='log')return j===0?right(el):wrong(el,'「'+q.o[j]+'」這句其實是對的。');
+  return j===0?right(el):wrong(el)}));
+ $$('[data-ox]').forEach(b=>on(b,el=>{if(busy)return;if(+el.dataset.ox===q.a){busy=true;el.classList.add('right');setTimeout(()=>{st.step=1;show('q')},400)}else wrong(el,'對錯判斷錯了。')}));
+ $$('[data-o]').forEach(b=>on(b,el=>{st.pick.push(+el.dataset.o);if(st.pick.length===3){const okk=st.pick.every((v,i)=>v===i);show('q');const sl=app.querySelector('.slots');okk?right(sl):wrong(sl,'順序排錯了。')}else show('q')}));
+ on($('#clr'),()=>{st.pick=[];st.link={};st.sel=-1;show('q')});
+ $$('[data-pl]').forEach(b=>on(b,el=>{const i=+el.dataset.pl;delete st.link[i];st.sel=i;show('q')}));
+ $$('[data-pr]').forEach(b=>on(b,el=>{if(st.sel<0)return;const j=+el.dataset.pr;for(const k in st.link)if(st.link[k]==j)delete st.link[k];st.link[st.sel]=j;st.sel=-1;show('q')}));
+ on($('#chk'),el=>{const okk=[0,1,2].every(i=>st.link[i]==i);okk?right(el):wrong(el,'有配對配錯了。')});
+ $$('.zone').forEach(z=>on(z,el=>{+el.dataset.z===1?right(el):wrong(el,'這個位置擋不住風浪。')}));
+ $$('select[data-r]').forEach(s=>s.addEventListener('change',e=>{st.rep[e.target.dataset.r]=e.target.value}));
+ on($('#submit'),()=>{const all=LEGS.every((_,i)=>st.rep['land'+i]!==undefined&&st.rep['land'+i]!==''&&st.rep['use'+i]!==undefined&&st.rep['use'+i]!=='');
+  if(!all){document.getElementById('warn').textContent='每一格都要選。';return}
+  st.repTries++;const okk=LEGS.every((_,i)=>st.rep['land'+i]==String(i)&&st.rep['use'+i]==String(i));
+  if(okk){st.t1=Date.now();show('win')}else{st.lock=Date.now()+Math.min(20+10*(st.repTries-1),60)*1000;show('rep')}});
+}
+function start(d){if(d&&d.scr&&T[d.scr]){st=Object.assign(st,d);if(st.scr==='q'&&!st.perm&&cur()?.t!=='tap')newQ()}show(st.scr)}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

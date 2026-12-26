@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>國土危機調查</title>
+<meta name="claude:search" content="給國小高年級的臺灣國土危機調查遊戲。學生扮演調查員，調閱南投山坡地、西南沿海、高雄愛河和海岸四件案件的情報與衛星影像，回答題目累積分數和連擊，解出密碼碎片，最後完成問題與對策配對並轉動密碼鎖開啟金庫，拿到評等證明。深綠色指揮中心風格，類似密室逃脫或任務闖關。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2a2e;--bg2:#0a1d20;--panel:#163b40;--ink:#eaf4f2;--card:#f4f8f6;--dark:#10272a;--lime:#9bd36b;--coral:#ff6b57;--ok:#2a9d6f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 80% 0,#1d4a4f,transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);font:17px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+main{max-width:900px;margin:0 auto;padding:14px max(16px,4vw) 40px;min-height:100%}
+h1{font:900 clamp(34px,7vw,52px)/1.05 "Noto Sans TC",sans-serif;margin:2px 0 10px;color:#fff}
+h2{font:900 clamp(24px,5vw,34px)/1.1 "Noto Sans TC",sans-serif;margin:2px 0 10px;color:#fff}
+.kick{color:var(--lime);font-weight:700;margin:10px 0 0;font-size:15px}
+p{margin:6px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:#b9d3cf}
+.hud{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.hud b{color:#fff;font-size:18px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:50px;padding:10px 20px;color:var(--dark);background:#fff;transition:transform .1s}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.go{background:var(--coral);color:#fff;font-size:20px;font-weight:900;box-shadow:0 4px 0 #b8402f}
+.snd{min-height:32px;padding:2px 12px;font-size:13px;background:var(--panel);color:var(--ink);border:1px solid #2f6168}
+.card{background:var(--card);color:var(--dark);border-radius:16px;padding:18px 20px;margin-top:14px;box-shadow:0 10px 30px #0006}
+.q{font-size:clamp(20px,4.2vw,25px);line-height:1.4;margin:2px 0 14px;font-weight:700}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;font-size:19px;background:#fff;border:2px solid #cfdcd8;display:flex;gap:12px;align-items:center}
+.opts button b{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#e3ece9;font-size:16px}
+.ord button b:empty{background:#e3ece9}
+.opts button.right{background:#dff5e9;border-color:var(--ok)}.opts button.right b{background:var(--ok);color:#fff}
+.opts button.wrong{background:#ffe3dd;border-color:var(--coral);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.cmd{display:flex;gap:10px;align-items:flex-start;margin-top:12px}.cmd svg{flex:none;width:46px;height:46px}
+.bub{background:var(--panel);border:1px solid #2f6168;border-radius:12px;padding:8px 14px;font-size:17px}
+.bub small{display:block;color:var(--lime);font-size:13px;font-weight:700}
+.bub.hint{border-color:#ffb3a6;background:#3b2a2a}.bub.yay{border-color:var(--lime);background:#1d4a3a}
+.sat{position:relative;border-radius:14px;overflow:hidden;border:2px solid #2f6168;margin-top:8px}
+.sat .scene{display:block;width:100%;height:auto}
+.lbl{position:absolute;left:10px;bottom:8px;background:#0a1d20cc;color:var(--lime);font-size:13px;padding:2px 10px;border-radius:8px}
+.stack2{position:relative}.over{position:absolute;inset:0;transition:opacity .9s}
+.stamp{position:absolute;right:6%;top:14%;border:5px solid var(--coral);color:var(--coral);font:900 clamp(26px,6vw,40px)/1 "Noto Sans TC";padding:6px 14px;border-radius:10px;transform:rotate(-12deg);background:#fff9;animation:stamp .4s}
+@keyframes stamp{from{transform:rotate(-12deg) scale(2.2);opacity:0}}
+.mrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:10px;font-size:14px}
+.meter{height:12px;background:#0a1d20;border-radius:6px;overflow:hidden;border:1px solid #2f6168}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),var(--lime));transition:width .9s}
+.brief{background:var(--panel);border-left:4px solid var(--coral);border-radius:8px;padding:8px 14px;margin-top:10px}
+.brief summary{cursor:pointer;color:var(--coral);font-weight:900}
+.rules{margin:0;padding-left:20px}.rules li{margin:4px 0}
+.map{width:100%;max-width:460px;display:block;margin:8px auto 0}
+.pin{cursor:pointer}.pin:focus-visible circle{stroke:var(--lime);stroke-width:5}
+.ping{animation:ping 1.6s infinite;transform-origin:center}@keyframes ping{to{transform:scale(1.5);opacity:0}}
+.frags{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.frag{background:var(--panel);border:1px dashed #2f6168;border-radius:12px;text-align:center;padding:6px 4px;font-size:13px;color:#b9d3cf}
+.frag b{display:block;font:900 28px/1.1 "Noto Sans TC";color:#5d8a86}.frag.got{border:1px solid var(--lime)}.frag.got b{color:var(--lime)}
+.decode{text-align:center}.decode b{display:block;font:900 72px/1.1 "Noto Sans TC";color:var(--ok)}
+.match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.col{display:grid;gap:10px;align-content:start}
+.match button{text-align:left;font-size:17px;background:#fff;border:2px solid #cfdcd8}
+.match .sel{border-color:#2b7bd1;background:#e3efff;box-shadow:0 0 0 3px #2b7bd155}
+.match .right{background:#dff5e9;border-color:var(--ok)}.match em{display:block;font-style:normal;font-size:14px;color:var(--ok);font-weight:700}
+.match .used{opacity:.35}.match .wrong{background:#ffe3dd;border-color:var(--coral);animation:shake .35s}
+.lock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.lock.opened .dial b{background:#dff5e9;border-color:var(--ok)}
+.dial{display:grid;gap:6px;text-align:center}
+.dial b{font:900 46px/1.3 "Noto Sans TC";background:#fff;border:3px solid #cfdcd8;border-radius:12px}
+.dial.ok b{border-color:var(--ok);background:#dff5e9}
+.dial button{min-height:46px;padding:4px;background:#e3ece9}
+.cert{background:var(--card);color:var(--dark);border-radius:18px;padding:24px;text-align:center;border:3px solid var(--lime);margin-top:16px;box-shadow:0 0 40px #9bd36b44}
+.cert .kick{color:var(--ok)}.cert h2{color:var(--dark)}
+.cert input{font:inherit;font-size:24px;text-align:center;border:0;border-bottom:3px solid var(--dark);background:transparent;width:min(320px,100%);padding:6px;color:var(--dark)}
+.rank{margin:16px auto 8px;display:flex;gap:14px;align-items:center;justify-content:center}.rank b{font:900 72px/1 "Noto Sans TC";color:var(--coral)}.rank span{font:900 26px/1.2 "Noto Sans TC"}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}.stats div{background:#e3ece9;border-radius:12px;padding:8px;font-size:14px}.stats b{display:block;font:900 28px/1.2 "Noto Sans TC"}
+.sum{font-weight:900;font-size:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.egg{cursor:pointer}
+.small{font-size:14px;opacity:.8}
+@media(max-width:560px){.match{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lockp{border:2px solid var(--coral);border-radius:14px;padding:14px 16px;background:#fff1ee;animation:shake .35s}
+.lockp .lk{color:#c8402f;font-weight:900;font-size:20px;margin:0 0 4px;letter-spacing:2px}
+.lockp .clue{font-size:18px;line-height:1.8;margin:8px 0}
+.lockp .blank{display:inline-block;min-width:3.2em;border-bottom:3px solid #c8402f;text-align:center;color:#c8402f;font-weight:900}
+.unl{display:flex;gap:8px;flex-wrap:wrap}.unl input{flex:1 1 160px;font:inherit;font-size:20px;padding:10px 12px;border-radius:10px;border:2px solid var(--dark);color:var(--dark);background:#fff;min-width:0}
+.unl button:disabled{opacity:.45;cursor:not-allowed}
+</style>
+
+
+</head>
+<body>
+<main id="app"><h1>國土危機調查</h1><p>載入中…</p></main>
+<script>{
+const crabSvg=`<svg viewBox="0 0 70 60" aria-hidden="true"><ellipse cx="35" cy="55" rx="26" ry="4" fill="#0003"/><path d="M14 40c0-16 12-28 26-28s20 10 20 20-6 18-18 18H18c-3 0-4-4-4-10z" fill="#f4a261"/><path d="M40 16c8 0 14 7 14 15s-6 13-13 13-11-5-11-11 4-9 9-9 6 3 6 6" fill="none" stroke="#c46a2b" stroke-width="3" stroke-linecap="round"/><path d="M8 44c-4-2-6-8-2-11 3 2 5 4 6 7z" fill="#e63946"/><circle cx="14" cy="34" r="9" fill="#e63946"/><path d="M10 26l-2-9M18 26l2-9" stroke="#e63946" stroke-width="3"/><circle cx="8" cy="15" r="4" fill="#fff"/><circle cx="20" cy="15" r="4" fill="#fff"/><circle cx="8.5" cy="15.5" r="2" fill="#10314a"/><circle cx="20.5" cy="15.5" r="2" fill="#10314a"/><path d="M10 38q4 3 8 0" stroke="#10314a" stroke-width="2" fill="none"/><rect x="2" y="4" width="22" height="6" rx="3" fill="#fff"/><path d="M13 2v10M8 7h10" stroke="#e63946" stroke-width="2.4"/></svg>`;
+const miniCrab=(x,y)=>`<g class="egg" data-egg="1" tabindex="0" role="button" aria-label="小彩蛋" transform="translate(${x} ${y}) scale(.42)"><circle cx="14" cy="34" r="9" fill="#e63946"/><path d="M10 26l-2-9M18 26l2-9" stroke="#e63946" stroke-width="3"/><circle cx="8" cy="15" r="4" fill="#fff"/><circle cx="20" cy="15" r="4" fill="#fff"/><circle cx="8" cy="15" r="2" fill="#10314a"/><circle cx="20" cy="15" r="2" fill="#10314a"/><path d="M2 36l-6-4M26 36l6-4" stroke="#e63946" stroke-width="3"/></g>`;
+const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-2" y="0" width="4" height="10" fill="#7a5532"/><path d="M-12 2L0-22 12 2z" fill="#2f7d3a"/></g>`;
+const hid=(d,x,y)=>d==null?'':`<g class="hid" data-hid="1" tabindex="0" role="button" aria-label="藏起來的數字" transform="translate(${x} ${y})"><circle r="15" fill="#ffffffb0" stroke="#1fa37a" stroke-width="2" stroke-dasharray="4 3"/><text y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#1d6a40">${d}</text></g>`;
+function scene(id,h,d){
+ if(id==='m')return h
+ ?`<svg class="scene" viewBox="0 0 400 150"><rect width="400" height="150" fill="#a8dcf7"/><circle cx="340" cy="30" r="16" fill="#ffe07a"/><path d="M0 120L70 30l60 50 70-60 80 70 60-40 60 50v50H0z" fill="#5f9e55"/>${[[40,90],[70,70],[100,92],[170,60],[200,84],[240,70],[290,96],[320,80],[350,100]].map(([x,y])=>tree(x,y,1)).join('')}<path d="M0 132q100-12 200 0t200-6v24H0z" fill="#2a8fc7"/><rect x="250" y="112" width="70" height="18" rx="4" fill="#fff"/><text x="285" y="126" text-anchor="middle" font-size="12" fill="#1d6a40" font-weight="900">水土保持區</text>${hid(d,128,28)}${miniCrab(362,112)}</svg>`
+ :`<svg class="scene" viewBox="0 0 400 150"><rect width="400" height="150" fill="#c9d3d8"/>${[[60,24],[150,18],[260,26]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="40" ry="12" fill="#9aa6ad"/>`).join('')}${[70,120,170,220,300].map(x=>`<path d="M${x} 36l-6 14" stroke="#7d8b93" stroke-width="2"/>`).join('')}<path d="M0 120L70 30l60 50 70-60 80 70 60-40 60 50v50H0z" fill="#9a8f5a"/><path d="M190 30q-10 40 10 60t-10 40h40q20-20 0-40t-20-60z" fill="#8a5a2b"/>${[[200,96,7],[214,118,9],[196,128,6],[226,104,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#6b4a2a"/>`).join('')}<path d="M0 132q100-12 200 0t200-6v24H0z" fill="#8a6a3a"/><g transform="rotate(-12 120 120)"><rect x="96" y="96" width="44" height="30" fill="#e8e0d0"/><rect x="104" y="104" width="8" height="8" fill="#7d8b93"/><rect x="122" y="104" width="8" height="8" fill="#7d8b93"/></g><g transform="rotate(8 290 118)"><rect x="268" y="98" width="40" height="28" fill="#e8e0d0"/><rect x="276" y="106" width="8" height="8" fill="#7d8b93"/></g>${miniCrab(362,112)}</svg>`;
+ if(id==='g')return h
+ ?`<svg class="scene" viewBox="0 0 400 150"><rect width="400" height="150" fill="#a8dcf7"/><circle cx="60" cy="30" r="16" fill="#ffe07a"/><rect y="78" width="400" height="72" fill="#c9b37a"/>${Array.from({length:18},(_,i)=>`<path d="M${20+i*12} 140v-38" stroke="#6b8f3a" stroke-width="2"/><ellipse cx="${20+i*12}" cy="${100}" rx="4" ry="8" fill="#a8452f"/>`).join('')}<ellipse cx="310" cy="118" rx="80" ry="20" fill="#6fc1e0"/><g transform="translate(300 96)"><ellipse rx="10" ry="6" fill="#fff"/><path d="M8-2q8-14 2-20" stroke="#fff" stroke-width="3" fill="none"/><circle cx="10" cy="-22" r="3" fill="#fff"/><path d="M-2 6v10M3 6v10" stroke="#555" stroke-width="1.5"/></g><rect x="236" y="62" width="70" height="18" rx="4" fill="#fff"/><text x="271" y="76" text-anchor="middle" font-size="12" fill="#1d6a40" font-weight="900">自然保留區</text>${hid(d,180,36)}${miniCrab(362,124)}</svg>`
+ :`<svg class="scene" viewBox="0 0 400 150"><rect width="400" height="150" fill="#cfd8dc"/><rect y="78" width="400" height="72" fill="#b9a77a"/>${[0,1,2].map(i=>`<rect x="${20+i*70}" y="96" width="58" height="34" fill="#5f8fa8" stroke="#8a7a52" stroke-width="3"/>`).join('')}<path d="M240 78l10 20-8 14 12 20" stroke="#6b5a3a" stroke-width="3" fill="none"/><g transform="translate(270 98)"><rect x="0" y="-20" width="60" height="34" fill="#e8e0d0"/><path d="M-6-20L30-42 66-20z" fill="#b8402f"/><rect x="24" y="-6" width="12" height="20" fill="#7d8b93"/></g><rect x="262" y="104" width="78" height="20" fill="#b9a77a"/><path d="M262 104q40-6 78 0" stroke="#8a7a52" stroke-width="2" fill="none"/><rect x="214" y="40" width="10" height="56" fill="#7d8b93"/><path d="M224 44h16v8" stroke="#7d8b93" stroke-width="6" fill="none"/>${[[240,62],[236,74],[244,84]].map(([x,y])=>`<path d="M${x} ${y}q4 6 0 8q-4-2 0-8z" fill="#2a8fc7"/>`).join('')}<text x="360" y="60" font-size="22" fill="#8a5a2b" font-weight="900">↓</text><text x="372" y="74" font-size="22" fill="#8a5a2b" font-weight="900">↓</text>${miniCrab(140,58)}</svg>`;
+ if(id==='r')return h
+ ?`<svg class="scene" viewBox="0 0 400 150"><rect width="400" height="150" fill="#a8dcf7"/>${[[10,40,30],[50,26,26],[290,34,32],[330,20,28],[366,44,30]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${80-y}" fill="#d7e3ea"/>`).join('')}<rect y="76" width="400" height="14" fill="#7cb870"/><path d="M0 90q100 14 200 0t200 0v40H0z" fill="#2a8fc7"/><rect y="130" width="400" height="20" fill="#7cb870"/>${[90,170,250].map(x=>`<rect x="${x}" y="52" width="3" height="26" fill="#555"/><circle cx="${x+1.5}" cy="52" r="5" fill="#ffd166"/>`).join('')}${[[120,80],[210,80],[340,140]].map(([x,y])=>tree(x,y-6,.8)).join('')}${[[80,110,'#ffd166'],[200,116,'#fff'],[300,108,'#ff8f6b']].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><ellipse rx="10" ry="5" fill="${c}"/><path d="M9 0l7-5v10z" fill="${c}"/></g>`).join('')}${hid(d,64,60)}${miniCrab(366,120)}</svg>`
+ :`<svg class="scene" viewBox="0 0 400 150"><rect width="400" height="150" fill="#c9d3d8"/>${[[10,40,30],[50,26,26],[290,34,32],[330,20,28],[366,44,30]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${80-y}" fill="#a3adb3"/>`).join('')}<rect y="76" width="400" height="14" fill="#9a8f5a"/><path d="M0 90q100 14 200 0t200 0v40H0z" fill="#5b4a2e"/><rect y="130" width="400" height="20" fill="#9a8f5a"/><rect x="140" y="66" width="30" height="12" fill="#7d8b93"/><path d="M170 72q14 4 16 24" stroke="#3a2e1c" stroke-width="8" fill="none"/>${[[100,104],[240,112],[320,100]].map(([x,y])=>`<g transform="translate(${x} ${y})"><ellipse rx="10" ry="5" fill="#9aa6ad"/><path d="M9 0l7-5v10z" fill="#9aa6ad"/><path d="M-6-3l4 4M-2-3l-4 4" stroke="#333" stroke-width="1.5"/></g>`).join('')}${[200,260,60].map(x=>`<path d="M${x} 86q-6-8 0-14t0-14" stroke="#6b5a3a" stroke-width="2" fill="none"/>`).join('')}${miniCrab(366,120)}</svg>`;
+ return h
+ ?`<svg class="scene" viewBox="0 0 400 150"><rect width="400" height="150" fill="#a8dcf7"/><circle cx="60" cy="30" r="16" fill="#ffe07a"/><rect y="56" width="400" height="50" fill="#1b9fd0"/><path d="M0 100q100-10 200 0t200 0v50H0z" fill="#f6dca0"/>${[[80,124],[160,132],[250,120]].map(([x,y])=>`<path d="M${x} ${y}q8-14 16 0z" fill="#ffb3a0" stroke="#e98b73" stroke-width="2"/>`).join('')}<rect x="300" y="78" width="3" height="44" fill="#7a5532"/><path d="M303 80h34l-8 9 8 9h-34z" fill="#ff6b57"/><text x="318" y="94" text-anchor="middle" font-size="10" fill="#fff" font-weight="900">淨灘</text>${hid(d,206,132)}${miniCrab(356,118)}</svg>`
+ :`<svg class="scene" viewBox="0 0 400 150"><rect width="400" height="150" fill="#c9d3d8"/><rect y="56" width="400" height="50" fill="#3a7fa6"/><path d="M0 100q100-10 200 0t200 0v50H0z" fill="#e2cf9f"/>${[[40,118,-20],[120,130,30],[200,112,70],[270,128,-50],[330,116,10]].map(([x,y,r])=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-4" y="-12" width="8" height="22" rx="3" fill="#cfe8f2" stroke="#7fa6b8"/><rect x="-3" y="-15" width="6" height="4" fill="#2a8fc7"/></g>`).join('')}${[[90,108],[240,138],[180,80]].map(([x,y])=>`<path d="M${x} ${y}q10-12 20 0q-4 10-10 6q-6 4-10-6z" fill="#f3f3f3" stroke="#bbb"/>`).join('')}${miniCrab(356,118)}</svg>`;
+}
+const radar=`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0b2226" stroke="#9bd36b" stroke-width="2"/><circle cx="24" cy="24" r="14" fill="none" stroke="#9bd36b55" stroke-width="2"/><circle cx="24" cy="24" r="6" fill="none" stroke="#9bd36b55" stroke-width="2"/><path d="M24 24L40 10" stroke="#9bd36b" stroke-width="3" stroke-linecap="round"/><circle cx="33" cy="30" r="3" fill="#ff6b57"/></svg>`;
+const L=[
+{id:'m',no:'01',tag:'山坡',dir:'南投 廬山溫泉區',pin:[168,172],
+ brief:'南投縣廬山溫泉區水質佳，塔羅灣溪兩側溫泉飯店林立。民國97年辛樂克颱風襲臺，溪水暴漲，飯店倒塌在河床上；調查發現當地仍有地層滑動。',
+ egg:'廬山溫泉區位在塔羅灣溪兩側。',
+ qs:[{q:'早期原住民族在山林裡農耕、狩獵，和環境是什麼關係？',o:['學習祖先的山林知識，與環境共生','砍伐森林擴大農田，讓收成變多','大量獵捕動物，拿到平地交易','只在平原耕種，很少進入山林'],a:0,hint:'他們學習祖先傳下來的山林知識。看課本 p.90',k:['若是遇上強降雨或地震時，更容易引發山崩和土石流，造成生命與＿＿損失。','財產']},
+     {q:'某水庫上游的山坡一直開路、種果樹。豪雨過後，水庫就算裝滿水，也比以前更快用完，為什麼？',o:['鬆動的泥沙被沖進水庫堆積，能裝的水變少','上游的果樹把水庫的水吸光了','水庫的水滲進地底，造成地層下陷','颱風把水庫的堤防吹倒了'],a:0,hint:'山坡上的泥土和石頭留不住。看課本 p.90',k:['近年來，由於人們不當開發山坡地，影響當地的水土＿＿，形成水土流失。','保持']},
+     {q:'飯店倒塌後，專家發現這裡的地面還在慢慢移動。政府最後怎麼安排這些溫泉業者？',o:['加高溪邊堤防，讓飯店繼續營業','輔導業者遷移到埔里重建','把溫泉區改成自然保留區','把塔羅灣溪填平蓋新飯店'],a:1,hint:'危險的地方不適合再經營。看課本 p.90',k:['輔導當地業者遷移至鄰近的埔里＿＿農場重建。','福興']}]},
+{id:'g',no:'02',tag:'地層',dir:'西南沿海',pin:[86,228],
+ brief:'西南沿海回報兩項異狀：地面逐漸下沉（地層下陷），部分溼地也正在陸化。請查明原因並提出對策。',
+ egg:'政府鼓勵改種的作物，還能讓農民獲得補助。',
+ qs:[{q:'臺灣西南沿海為什麼容易發生地層下陷？',o:['河川泥沙堆積太多','養殖漁業超抽地下水','板塊互相擠壓','海浪不斷侵蝕海岸'],a:1,hint:'地底下的水被抽走太多。看課本 p.91',k:['人們開發土地是為了追求更好的＿＿，然而因過度重視經濟利益或缺乏整體規劃，可能導致各種問題發生。','生活']},
+     {q:'為了減緩地層下陷，政府鼓勵民眾改種哪一種作物，還能獲得補助？',o:['稻米','蓮霧','茶樹','高粱'],a:3,hint:'要選用水量比較少的作物。看課本 p.91',k:['政府為了減緩地層下陷，鼓勵民眾改種＿＿量較少的高粱，還能獲得補助。','用水']},
+     {q:'為了減緩溼地陸化，政府採取了哪一種做法？',o:['設置自然保留區','填平溼地蓋工業區','興建汙水下水道','鼓勵發展養殖漁業'],a:0,hint:'把溼地保護起來，維持自然生態。看課本 p.91',k:['為減緩溼地陸化，政府設置自然保留區維持自然＿＿。','生態']}]},
+{id:'r',no:'03',tag:'河川',dir:'高雄 愛河',pin:[112,304],
+ brief:'檔案調閱：100多年前，日本人拓寬高雄愛河，在岸邊裝設路燈、設置公園。後來隨著城市發展、人口增加及工廠林立，愛河出現汙染。',
+ egg:'愛河100多年前就兼具交通運輸和休憩功能。',
+ qs:[{q:'除了工廠未經處理排放的廢水，下面哪一種做法也會汙染水源和農作物？',o:['設置自然保留區','改種用水少的作物','農地過度噴灑農藥','興建汙水下水道'],a:2,hint:'想想田裡噴灑的東西會流到哪裡。看課本 p.92',k:['因此，我們應該共同重視河川保育工作，守護＿＿環境，讓生物棲地復育。','溪流']},
+     {q:'高雄城市擴張、工廠變多以後，愛河為什麼開始發臭？',o:['養殖漁業超抽地下水','颱風把泥沙沖進河裡','遊客太多，垃圾丟進河裡','汙水道還沒普及，廢水排進河裡'],a:3,hint:'當時地下汙水道尚未全面普及。看課本 p.92',k:['經過整治後，已讓愛河再度成為高雄市的熱門＿＿之一。','景點']},
+     {t:'order',q:'重建愛河的時間線：從最早發生的事件開始點。',items:['日本人拓寬愛河，裝路燈、設公園','工廠和家庭廢水排入，愛河被汙染','政府興建汙水下水道，打造親水環境','愛河再度成為高雄的熱門景點'],hint:'最早是100多年前，最後是整治完成以後。看課本 p.92',k:['為了解決汙染，政府投入＿＿興建汙水下水道工程，並打造成親水環境。','經費']}]},
+{id:'c',no:'04',tag:'海岸',dir:'臺灣海岸',pin:[194,44],
+ brief:'巡查回報：臺灣部分海岸隨處可見隨意丟棄的廢棄物，天然資源與生態環境可能受到難以復原的破壞。',
+ egg:'臺北市海洋教育資源中心設在關渡國小。',
+ qs:[{q:'課本提到臺灣部分海岸面臨的挑戰，是下面哪一組？',o:['山崩、土石流','地層下陷、溼地陸化','廢棄物汙染、海岸人工化、過度開發','農藥汙染、工廠廢水'],a:2,hint:'想想海岸邊的垃圾和人工建設。看課本 p.93',k:['都可能對沿海的天然資源與生態環境造成難以＿＿的破壞。','復原']},
+     {t:'multi',q:'小華每週到海邊撿垃圾，平常也自備環保杯、不拿塑膠吸管。下列哪些詞可以描述這些行動？選出所有正確的。',o:['自發參與淨灘','日常生活落實減塑','節約用電的減碳行動','到山上撿垃圾的淨山活動'],ok:[0,1],hint:'撿垃圾的地點在哪裡？少用的是什麼？看課本 p.93',k:['也可以自發性參與淨灘，或者在日常生活落實減塑行動，珍惜臺灣寶貴的海岸＿＿。','資源']},
+     {q:'聯合國從西元2009年起訂的「世界海洋日」是哪一天？',o:['8月6日','6月18日','4月22日','6月8日'],a:3,hint:'是 6 月的一天。看課本 p.93',k:['希望各國都能藉此機會向人類賴以生存的海洋致敬，了解海洋所蘊含的豐富價值，並改善全球性汙染和魚類資源過度＿＿等問題。','消耗']}]}];
+const FINAL={p:['山坡飯店倒塌，地底還在移動','超抽地下水，造成地層下陷','工廠和家庭廢水汙染河川','海岸堆滿隨意丟棄的廢棄物'],
+ s:['輔導業者遷移到安全地點重建','改種用水量較少的高粱','興建汙水下水道','自發淨灘、落實減塑','填平溼地設置工業園區'],
+ hint:['山坡地：看課本 p.90','地層下陷：看課本 p.91','河川汙染：看課本 p.92','海岸廢棄物：看課本 p.93'],
+ k:[['南投縣政府因此規劃保育土地＿＿發展的計畫，輔導當地業者遷移至鄰近的埔里福興農場重建。','永續'],['部分地區為＿＿農作物或發展養殖漁業而過度抽取地下水，造成地層下陷。','灌溉'],['工業化與＿＿化不僅改變環境，也會引發環境問題。','都市'],['都可能對沿海的天然資源與生態環境造成難以復原的＿＿。','破壞']]};
+const RANK=[[.85,'S','國土守護者'],[.65,'A','首席環境顧問'],[.45,'B','資深調查員'],[0,'C','見習調查員']];
+const MAXS=100*13+20*(12*13/2);
+const ri=n=>Math.floor(Math.random()*n);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function newCode(){let c;do{c=[ri(10),ri(10),ri(10),ri(10)]}while(c.every((d,i)=>i===0||d===c[i-1]+1)||c.every((d,i)=>i===0||d===c[i-1]-1)||new Set(c).size<3);return c}
+const fresh=()=>({scr:'start',done:{},lv:null,qi:0,name:'',score:0,streak:0,best:0,miss:false,code:newCode(),perm:{},dial:[0,0,0,0],intel:{},shown:{},fin:[],finP:null,finS:null,finDone:false,snd:true,lock:null,wn:{}});
+let st=fresh();
+let ordN=0,picked=[],busy=false,actx=null;
+const app=document.getElementById('app');
+const TITLE='國土危機調查';
+const lvOf=()=>L.find(x=>x.id===st.lv);
+const digitOf=id=>st.code[L.findIndex(l=>l.id===id)];
+function beep(kind){if(!st.snd)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const seq={ok:[660,880],bad:[200,150],boom:[523,659,784,1046],tick:[1200]}[kind];seq.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=kind==='bad'?'square':'sine';o.frequency.value=f;const t=actx.currentTime+i*.08;g.gain.setValueAtTime(kind==='tick'?.04:.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.18)})}catch(e){}}
+const bar=(v,cls='')=>`<div class="meter ${cls}"><i style="width:${Math.round(v)}%"></i></div>`;
+const top=()=>`<div class="top"><span>${TITLE}</span><span class="hud"><span>分數 <b id="sc">${st.score}</b></span><span>連擊 <b id="sk">${st.streak}</b></span><button class="snd" id="snd">${st.snd?'音效 開':'音效 關'}</button></span></div>`;
+const frags=()=>`<div class="frags">${L.map(l=>`<div class="frag ${st.done[l.id]?'got':''}"><span>案件${l.no}・${l.tag}</span><b>${st.done[l.id]?digitOf(l.id):'—'}</b></div>`).join('')}</div>`;
+const cmd=(t,c='')=>`<div class="cmd">${radar}<div class="bub ${c}" id="bub"><small>指揮中心</small>${t}</div></div>`;
+const pg=h=>((h||'').match(/p\.(\d+)/)||[])[1]||'';
+function lockPanel(k,msg,page){return `<div class="lockp" id="lockp"><p class="lk">系統鎖定</p><p class="small">${msg}</p><p class="clue">翻開課本 p.${page}，找到這句話：<br>「${k[0].replace('＿＿','<span class="blank">？</span>')}」</p><div class="unl"><input id="key" autocomplete="off" placeholder="填入課本上缺少的詞" aria-label="缺少的詞"><button class="go" id="unlock">解鎖</button></div><p class="small" id="cd"></p></div>`}
+function perm(k,n){if(!st.perm[k])st.perm[k]=shuf([...Array(n).keys()]);return st.perm[k]}
+function gain(first){if(first){st.streak++;st.best=Math.max(st.best,st.streak);const p=100+20*(st.streak-1);st.score+=p;return p}st.streak=0;st.score+=40;return 40}
+function hud(){const a=document.getElementById('sc'),b=document.getElementById('sk');if(a)a.textContent=st.score;if(b)b.textContent=st.streak}
+const T={
+start:()=>`${top()}<p class="kick">臺灣國土救援小組・任務簡報</p><h1>國土危機調查</h1><div class="sat">${scene('m',false)}<span class="lbl">衛星影像・南投山區</span></div>${cmd('調查員，臺灣有四個地區傳出國土危機。請逐一調閱情報、判斷原因、做出對策。每結案一件，就能解出一塊密碼碎片；集滿四塊，才能開啟最終金庫。')}<div class="card"><ul class="rules"><li>每案 3 題，第一次就答對得 100 分，連擊越多加分越多。</li><li>答錯會被系統鎖定：要翻開課本找到那句話，填入缺少的詞才能解鎖，選項還會重新排列。同一題一直錯，鎖定等待時間會越來越長。</li><li>每答錯一次扣 30 分，亂點只會更慢、分數更低。</li><li>衛星影像裡藏著小螃蟹，找到可以拿隱藏情報加分。</li><li>每個人的密碼碎片都不一樣，只能靠自己解。</li></ul><div class="row"><button class="go" id="go">接受任務</button></div></div>`,
+map:()=>{const n=Object.keys(st.done).length,all=n===4;return `${top()}<h2>任務地圖</h2><p>${all?(st.finDone?'最終抉擇已完成，前往金庫。':'四件案件都已結案。最後一關：最終抉擇。'):'已結案 '+n+' / 4。建議照案件編號依序調查。'}</p>
+<svg class="map" viewBox="0 0 300 400" role="img" aria-label="臺灣地圖">
+<path d="M188 14c[REDACTED-PAN]z" fill="#1f4d47" stroke="#9bd36b" stroke-width="3"/>
+<path d="M176 60c10 40 8 120-6 220" stroke="#2c6a5f" stroke-width="14" stroke-linecap="round" fill="none"/>
+${L.map(l=>`<g class="pin" data-lv="${l.id}" tabindex="0" role="button" aria-label="案件${l.no} ${l.dir}" transform="translate(${l.pin[0]} ${l.pin[1]})"><circle r="24" fill="${st.done[l.id]?'#2a9d6f':'#ff6b57'}" stroke="#eaf4f2" stroke-width="3"/>${st.done[l.id]?'':'<circle r="30" fill="none" stroke="#ff6b57" stroke-width="2" class="ping"/>'}<text y="6" text-anchor="middle" font-size="16" fill="#fff" font-weight="900">${st.done[l.id]?'結案':l.no}</text></g>`).join('')}
+</svg>${frags()}<div class="row">${all?`<button class="go" id="${st.finDone?'vault':'final'}">${st.finDone?'前往金庫':'進入最終抉擇'}</button>`:''}</div>`},
+lv:()=>{const l=lvOf(),q=l.qs[st.qi],n=(q.o||q.items).length,p=perm(l.id+st.qi,n);let body;
+ if(q.t==='order')body=`<div class="opts ord">${p.map(k=>`<button data-k="${k}"><b></b>${q.items[k]}</button>`).join('')}</div>`;
+ else if(q.t==='multi')body=`<div class="opts">${p.map(i=>`<button data-m="${i}">${q.o[i]}</button>`).join('')}</div>`;
+ else body=`<div class="opts">${p.map((i,k)=>`<button data-i="${i}"><b>${'ABCD'[k]}</b>${q.o[i]}</button>`).join('')}</div>`;
+ if(st.lock)body=lockPanel(q.k,st.lock.msg,pg(q.hint));
+ const h=st.qi/3*100;
+ return `${top()}<p class="kick">案件 ${l.no}・第 ${st.qi+1} / 3 題</p><h2>${l.dir}</h2><div class="sat"><div class="stack2">${scene(l.id,false)}<div class="over" id="over" style="opacity:${st.qi/3}">${scene(l.id,true)}</div></div><span class="lbl">衛星影像・即時</span></div><div class="mrow"><span>國土健康度</span>${bar(h)}<b id="hv">${Math.round(h)}%</b></div><details class="brief" ${st.qi===0?'open':''}><summary>情報</summary><p>${l.brief}</p></details>${cmd(st.qi===0?'先讀情報，再做判斷。':(st.streak>1?'連擊 '+st.streak+'！保持下去。':'繼續調查。'))}<div class="card"><p class="q">${q.q}</p>${body}</div>`},
+clear:()=>{const l=lvOf(),seen=st.shown[l.id];return `${top()}<p class="kick">案件 ${l.no}</p><h2>${l.dir}　結案</h2><div class="sat">${scene(l.id,true)}<span class="lbl">衛星影像・整治後</span><span class="stamp">結案</span></div><div class="mrow"><span>國土健康度</span>${bar(100)}<b>100%</b></div><div class="card decode"><p>密碼碎片解碼中</p><b id="dg">${seen?digitOf(l.id):'?'}</b><p class="small">這是你專屬的數字，記下來。</p></div>${frags()}<div class="row"><button class="go" id="back" ${seen?'':'hidden'}>返回任務地圖</button></div>`},
+final:()=>{const ps=perm('fp',4),ss=perm('fs',5);return `${top()}<p class="kick">最終抉擇</p><h2>為每個危機選對策</h2>${cmd('四件案件的問題都在這裡。先點左邊的問題，再點右邊對應的對策。小心，有一個對策是陷阱。')}<div class="card">${st.lock?lockPanel(FINAL.k[st.lock.fp],st.lock.msg,pg(FINAL.hint[st.lock.fp])):`<div class="match"><div class="col">${ps.map(i=>`<button class="pb ${st.fin.includes(i)?'right':''} ${st.finP===i?'sel':''}" data-p="${i}" ${st.fin.includes(i)?'disabled':''}>${FINAL.p[i]}${st.fin.includes(i)?'<em>→ '+FINAL.s[i]+'</em>':''}</button>`).join('')}</div><div class="col">${ss.map(i=>`<button class="sb ${st.fin.includes(i)?'used':''}" data-s="${i}" ${st.fin.includes(i)?'disabled':''}>${FINAL.s[i]}</button>`).join('')}</div></div>`}</div>`},
+vault:()=>`${top()}<p class="kick">最終金庫</p><h2>輸入四塊密碼碎片</h2>${cmd('依照案件 01 到 04 的順序，轉出你的密碼。')}${frags()}<div class="card"><div class="lock">${L.map((l,i)=>`<div class="dial" id="d${i}"><button data-up="${i}" aria-label="案件${l.no}加一">▲</button><b>${st.dial[i]}</b><button data-dn="${i}" aria-label="案件${l.no}減一">▼</button><span class="small">案件${l.no}</span></div>`).join('')}</div><div class="row"><button class="go" id="open">解鎖</button></div></div>`,
+win:()=>{const r=RANK.find(x=>st.score/MAXS>=x[0]);return `${top()}<div class="cert"><p class="kick">臺灣國土救援小組</p><h2>任務完成證明</h2><input id="nm" placeholder="寫上你的名字" value="${st.name.replace(/[&<>"']/g,'')}" aria-label="名字"><div class="rank"><b>${r[1]}</b><span>${r[2]}</span></div><div class="stats"><div><b>${st.score}</b>分數</div><div><b>${st.best}</b>最高連擊</div><div><b>${Object.keys(st.intel).length}/4</b>隱藏情報</div></div><p class="sum">山坡地遷移重建、少抽地下水改種高粱、河川興建汙水下水道、海岸淨灘減塑</p><p class="small">翰林五上社會 4-3 土地開發與環境保護該如何抉擇？課本 p.90–93</p></div><div class="row"><button id="again">重新挑戰</button></div>`}};
+function show(s){st.scr=s;ordN=0;picked=[];busy=false;app.innerHTML=T[s]();window.scrollTo(0,0);bind();if(s==='clear'&&!st.shown[st.lv])decode()}
+function decode(){const el=document.getElementById('dg'),id=st.lv;let n=0;const t=setInterval(()=>{n++;beep('tick');if(el)el.textContent=ri(10);if(n>=12){clearInterval(t);if(el)el.textContent=digitOf(id);st.shown[id]=1;st.done[id]=1;beep('boom');const b=document.getElementById('back');if(b)b.hidden=false}},90)}
+function say(t,c){const b=document.getElementById('bub');if(b){b.innerHTML='<small>指揮中心</small>';b.append(t);b.className='bub '+(c||'')}}
+function next(){const l=lvOf();busy=true;const p=gain(!st.miss);st.miss=false;beep('ok');hud();
+ const h=(st.qi+1)/3*100,o=document.getElementById('over'),m=document.querySelector('.mrow i'),hv=document.getElementById('hv');
+ if(o)o.style.opacity=(st.qi+1)/3;if(m)m.style.width=h+'%';if(hv)hv.textContent=Math.round(h)+'%';
+ say('判斷正確 +'+p+(st.streak>1?'（連擊 '+st.streak+'）':''),'yay');
+ setTimeout(()=>{st.qi++;if(st.qi>=l.qs.length)show('clear');else show('lv')},1100)}
+function wrong(el,q,h){if(st.lock)return;busy=true;st.miss=true;const key=st.scr==='final'?'f'+st.finP:st.lv+st.qi;st.wn[key]=(st.wn[key]||0)+1;const n=st.wn[key],wait=n>=3?15:n===2?8:0;
+ st.lock={key,fp:st.finP,msg:(st.streak>1?'連擊中斷。':'')+(h&&h.startsWith('這是陷阱')?h:'答案就在這一頁，讀懂再作答。'),until:Date.now()+wait*1000};
+ st.streak=0;st.score=Math.max(0,st.score-30);hud();beep('bad');el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');say('答錯 −30，題目鎖定。','hint');
+ setTimeout(()=>{app.innerHTML=T[st.scr]();bind();busy=false;say('翻開課本找出缺少的詞，才能解鎖再答。','hint')},700)}
+const norm=v=>v.replace(/[\s　，。、「」『』！？,.!?：:；;]/g,'');
+function unlock(){if(!st.lock)return;const left=st.lock.until-Date.now();if(left>0)return;const inp=document.getElementById('key');const k=st.scr==='final'?FINAL.k[st.lock.fp]:cur().k;
+ if(norm(inp.value)===k[1]){const key=st.lock.key;st.lock=null;if(st.scr==='final')delete st.perm.fs;else delete st.perm[key];beep('ok');app.innerHTML=T[st.scr]();bind();say('解鎖成功，選項已重新排列。想清楚再作答。','yay')}
+ else{beep('bad');inp.value='';inp.focus();say('不是這個詞。再仔細看一次課本上的句子。','hint')}}
+let cdT=null;function cooldown(){clearInterval(cdT);const b=document.getElementById('unlock'),c=document.getElementById('cd');if(!b||!st.lock)return;const tick=()=>{const left=Math.ceil((st.lock?st.lock.until-Date.now():0)/1000);if(left>0){b.disabled=true;c.textContent='連續答錯，'+left+' 秒後才能解鎖。先找好課本上的句子。'}else{b.disabled=false;c.textContent='';clearInterval(cdT)}};tick();cdT=setInterval(tick,500)}
+const cur=()=>lvOf().qs[st.qi];
+function answer(i,el){if(busy||st.lock)return;const q=cur();if(i===q.a){el.classList.add('right');next()}else wrong(el,q)}
+function order(k,el){if(busy||el.disabled)return;const q=cur();
+ if(k===ordN){ordN++;el.classList.add('right');el.disabled=true;el.querySelector('b').textContent=ordN;beep('tick');
+  if(ordN===q.items.length)next();else say('正確，繼續排下一個事件。','yay')}
+ else wrong(el,q)}
+function multi(i,el){if(busy||el.disabled)return;const q=cur();
+ if(q.ok.includes(i)){picked.push(i);el.classList.add('right');el.disabled=true;beep('tick');
+  if(q.ok.every(x=>picked.includes(x)))next();else say('對了一個，還有一個正確選項。','yay')}
+ else wrong(el,q)}
+function pickS(i,el){if(st.lock)return;if(st.finP==null){say('先點左邊的一個問題。','hint');return}
+ if(i===st.finP){st.fin.push(i);st.finP=null;beep('tick');
+  if(st.fin.length===4){st.finDone=true;const p=gain(!st.miss);st.miss=false;beep('boom');app.innerHTML=T.final();bind();say('全部配對正確 +'+p+'。前往金庫！','yay');setTimeout(()=>show('vault'),1500)}else{app.innerHTML=T.final();bind();say('配對正確，還有 '+(4-st.fin.length)+' 組。','yay')}}
+ else wrong(el,null,i===4?'這是陷阱：填平溼地會破壞生態，不是保護土地的對策。':'這個對策解決的是別的問題。提示：'+FINAL.hint[st.finP])}
+function bind(){
+ const on=(id,fn)=>app.querySelector(id)?.addEventListener('click',fn);
+ on('#go',()=>show('map'));on('#back',()=>show('map'));on('#final',()=>show('final'));on('#vault',()=>show('vault'));
+ on('#again',()=>{const s=st.snd;st=fresh();st.snd=s;show('start')});
+ on('#snd',e=>{st.snd=!st.snd;e.currentTarget.textContent=st.snd?'音效 開':'音效 關'});
+ on('#open',()=>{const ok=st.dial.map((d,i)=>d===st.code[i]);ok.forEach((v,i)=>document.getElementById('d'+i).classList.toggle('ok',v));
+  if(ok.every(Boolean)){beep('boom');document.querySelector('.lock').classList.add('opened');setTimeout(()=>show('win'),900)}else{beep('bad');say('還有 '+ok.filter(v=>!v).length+' 個轉盤不對。綠色的已經正確，對照你的密碼碎片再試一次。','hint')}});
+ on('#unlock',unlock);app.querySelector('#key')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();unlock()}});cooldown();
+ app.querySelector('#nm')?.addEventListener('input',e=>{st.name=e.target.value});
+ const act=(sel,fn)=>app.querySelectorAll(sel).forEach(el=>{el.addEventListener('click',()=>fn(el));el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&el.tagName!=='BUTTON'){e.preventDefault();fn(el)}})});
+ act('.pin',el=>{st.lv=el.dataset.lv;if(st.done[st.lv]){show('clear');return}st.qi=0;st.miss=false;show('lv')});
+ act('[data-i]',el=>answer(+el.dataset.i,el));
+ act('[data-k]',el=>order(+el.dataset.k,el));
+ act('[data-m]',el=>multi(+el.dataset.m,el));
+ act('[data-p]',el=>{st.finP=+el.dataset.p;app.querySelectorAll('.pb').forEach(b=>b.classList.toggle('sel',b===el))});
+ act('[data-s]',el=>pickS(+el.dataset.s,el));
+ act('[data-up]',el=>{const i=+el.dataset.up;st.dial[i]=(st.dial[i]+1)%10;el.nextElementSibling.textContent=st.dial[i];beep('tick')});
+ act('[data-dn]',el=>{const i=+el.dataset.dn;st.dial[i]=(st.dial[i]+9)%10;el.previousElementSibling.textContent=st.dial[i];beep('tick')});
+ act('[data-egg]',()=>{const l=lvOf();if(!l||st.scr!=='lv')return;if(st.intel[l.id]){say('隱藏情報已取得：'+l.egg,'yay');return}st.intel[l.id]=1;st.score+=50;hud();beep('ok');say('發現隱藏情報 +50：'+l.egg,'yay')});
+}
+function start(d){if(d&&d.scr&&T[d.scr]){st=Object.assign(st,d);if(['lv','clear'].includes(st.scr)&&!st.lv)st.scr='map'}show(st.scr)}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

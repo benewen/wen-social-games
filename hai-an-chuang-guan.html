@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>4-2 海岸闖關複習遊戲</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sea:#0b6e8c; --sea-deep:#084a63; --sea-soft:#dff2f7; --foam:#f4fbfe;
+    --sand:#f7e8c3; --coral:#f2604c; --coral-soft:#ffe3dd;
+    --ink:#17323d; --ink-soft:#4a6572; --card:#ffffff; --line:#cfe6ee;
+    --good:#1d9e75; --good-soft:#dcf5ea; --warn:#b97909; --warn-soft:#fdf0d3;
+    --shadow:0 10px 30px rgba(8,74,99,.16);
+    --sky1:#bfe9f7; --sky2:#eaf8fd;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --sea:#3db3d6; --sea-deep:#a8dff2; --sea-soft:#123a4a; --foam:#0d2733;
+      --sand:#5c4d26; --coral:#ff8a76; --coral-soft:#4a2a24;
+      --ink:#e8f4f9; --ink-soft:#a9c4d1; --card:#12303f; --line:#24505f;
+      --good:#3ecf9b; --good-soft:#123c2e; --warn:#f2c14e; --warn-soft:#453a16;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+      --sky1:#0a2e40; --sky2:#0d2733;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; font-family:"Noto Sans TC",system-ui,sans-serif; color:var(--ink);
+    background:linear-gradient(180deg,var(--sky1),var(--sky2) 340px,var(--foam));
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 18px 40px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .topbar .ttl{font-weight:900;font-size:clamp(20px,3.4vw,30px);letter-spacing:.02em;color:var(--sea-deep)}
+  .topbar .ttl small{display:block;font-size:13px;font-weight:700;color:var(--ink-soft);letter-spacing:.14em}
+  .topbar .spacer{flex:1}
+  .pill{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:2px solid var(--line);
+    border-radius:999px;padding:7px 16px;font-weight:900;font-size:17px;min-height:40px}
+  .pill .lab{font-size:12px;font-weight:700;color:var(--ink-soft);letter-spacing:.1em}
+  .iconbtn{background:var(--card);border:2px solid var(--line);border-radius:999px;min-height:40px;
+    padding:7px 16px;font-weight:700;font-size:14px;color:var(--ink)}
+  .iconbtn:active{transform:scale(.96)}
+
+  /* ---------- layout ---------- */
+  .stage{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+  @media (max-width:860px){.stage{grid-template-columns:1fr}}
+
+  /* ---------- map card ---------- */
+  .mapcard{background:var(--card);border:2px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+    padding:16px 16px 12px;position:sticky;top:14px}
+  @media (max-width:860px){.mapcard{position:static;padding:10px 14px 6px}}
+  .mapbox{position:relative;width:100%;aspect-ratio:300/340;max-height:430px;margin:0 auto}
+  @media (max-width:860px){.mapbox{width:min(100%,270px);aspect-ratio:300/340;max-height:310px}}
+  .mapbox svg{width:100%;height:100%;display:block}
+  .boat{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;z-index:3;
+    transition:left 1.1s cubic-bezier(.45,.05,.35,1),top 1.1s cubic-bezier(.45,.05,.35,1);
+    filter:drop-shadow(0 4px 5px rgba(8,74,99,.35));pointer-events:none}
+  .boat .bob{animation:bob 2.2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+  .station-dot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;z-index:2;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;
+    background:var(--card);border:3px solid var(--sea);color:var(--sea-deep);transition:all .4s}
+  .station-dot.now{background:var(--coral);border-color:var(--coral);color:#fff;transform:scale(1.18);
+    box-shadow:0 0 0 7px var(--coral-soft)}
+  .station-dot.done{background:var(--good);border-color:var(--good);color:#fff}
+  .station-name{position:absolute;z-index:2;transform:translate(-50%,0);white-space:nowrap;
+    font-size:13px;font-weight:900;color:var(--sea-deep);background:color-mix(in srgb,var(--card) 82%,transparent);
+    padding:1px 8px;border-radius:999px}
+  .stamps{display:flex;gap:8px;justify-content:space-between;margin-top:8px}
+  .stamp{flex:1;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:7px 2px 5px;
+    color:var(--ink-soft);font-size:12px;font-weight:700;transition:all .3s}
+  .stamp .seal{display:block;font-size:19px;font-weight:900;line-height:1.15;color:var(--line)}
+  .stamp.got{border:2px solid var(--coral);background:var(--coral-soft);color:var(--ink);transform:rotate(-2deg)}
+  .stamp.got .seal{color:var(--coral)}
+  .maphint{text-align:center;font-size:12.5px;color:var(--ink-soft);margin:8px 0 4px;font-weight:500}
+
+  /* ---------- main panel ---------- */
+  .panel{background:var(--card);border:2px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+    padding:clamp(20px,3.5vw,36px);min-height:480px;position:relative;overflow:hidden}
+  .waves{position:absolute;left:0;right:0;bottom:0;height:44px;pointer-events:none;opacity:.5}
+  .waves svg{width:200%;height:100%;animation:drift 9s linear infinite}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){
+    .boat .bob,.waves svg{animation:none}
+    .boat{transition:none}
+  }
+
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:14px;letter-spacing:.12em;
+    color:var(--sea-deep);background:var(--sea-soft);border-radius:999px;padding:6px 14px}
+  .kicker.retry{background:var(--warn-soft);color:var(--warn)}
+  h1.big{font-size:clamp(30px,5.2vw,46px);font-weight:900;line-height:1.25;margin:16px 0 10px;color:var(--sea-deep)}
+  h1.big .hl{color:var(--coral)}
+  .lede{font-size:clamp(16px,2.4vw,19px);line-height:1.75;color:var(--ink-soft);margin:0 0 8px;font-weight:500}
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0 26px}
+  @media (max-width:640px){.rules{grid-template-columns:1fr}}
+  .rule{background:var(--foam);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+  .rule b{display:block;font-size:16.5px;margin-bottom:4px;color:var(--sea-deep)}
+  .rule span{font-size:14.5px;line-height:1.65;color:var(--ink-soft);font-weight:500}
+  .route-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 4px;font-weight:900;font-size:15.5px}
+  .route-line .stop{background:var(--sand);border-radius:999px;padding:6px 14px;color:var(--ink)}
+  .route-line .arr{color:var(--sea);font-weight:900}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:none;border-radius:999px;
+    background:var(--coral);color:#fff;font-weight:900;font-size:20px;padding:16px 38px;min-height:60px;
+    box-shadow:0 6px 0 color-mix(in srgb,var(--coral) 62%,#000);transition:transform .08s,box-shadow .08s}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--coral) 62%,#000)}
+  .btn.sea{background:var(--sea);box-shadow:0 6px 0 color-mix(in srgb,var(--sea) 62%,#000)}
+  .btn.sea:active{box-shadow:0 2px 0 color-mix(in srgb,var(--sea) 62%,#000)}
+  .btn.ghost{background:var(--card);color:var(--sea-deep);border:2.5px solid var(--sea);box-shadow:none;font-size:17px;padding:13px 28px;min-height:54px}
+
+  /* ---------- question ---------- */
+  .qmeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .dots{display:flex;gap:5px;margin-left:auto}
+  .dots i{width:11px;height:11px;border-radius:50%;background:var(--line);display:block}
+  .dots i.on{background:var(--good)}
+  .dots i.cur{background:var(--coral);transform:scale(1.3)}
+  .station-intro{font-size:15.5px;color:var(--ink-soft);font-weight:700;margin:12px 0 0;line-height:1.7}
+  .qtext{font-size:clamp(22px,3.6vw,30px);font-weight:900;line-height:1.55;margin:14px 0 22px;color:var(--ink)}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:640px){.opts{grid-template-columns:1fr}}
+  .opt{display:flex;align-items:center;gap:14px;text-align:left;background:var(--foam);
+    border:3px solid var(--line);border-radius:18px;padding:16px 18px;min-height:72px;
+    font-size:clamp(17px,2.6vw,20px);font-weight:700;color:var(--ink);line-height:1.5;
+    transition:border-color .15s,background .15s,transform .1s}
+  .opt:hover:not(:disabled){border-color:var(--sea);transform:translateY(-2px)}
+  .opt .key{flex:none;width:40px;height:40px;border-radius:50%;background:var(--sea-soft);color:var(--sea-deep);
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
+  .opt:disabled{cursor:default;opacity:.55}
+  .opt.wrong{border-color:var(--coral);background:var(--coral-soft);animation:shake .45s}
+  .opt.wrong .key{background:var(--coral);color:#fff}
+  .opt.right{border-color:var(--good);background:var(--good-soft);opacity:1}
+  .opt.right .key{background:var(--good);color:#fff}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  @media (prefers-reduced-motion:reduce){.opt.wrong{animation:none}}
+
+  .feedback{margin-top:20px;border-radius:18px;padding:18px 20px;font-size:clamp(16px,2.5vw,18.5px);
+    line-height:1.75;font-weight:500;display:none}
+  .feedback.show{display:block;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+  .feedback.hint{background:var(--warn-soft);border:2.5px dashed var(--warn)}
+  .feedback.good{background:var(--good-soft);border:2.5px solid var(--good)}
+  .feedback.reveal{background:var(--coral-soft);border:2.5px solid var(--coral)}
+  .feedback b.head{display:block;font-size:19px;font-weight:900;margin-bottom:2px}
+  .feedback .pts{font-weight:900;color:var(--coral)}
+  .nextrow{margin-top:20px;display:none}
+  .nextrow.show{display:block}
+
+  /* ---------- stamp overlay ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(6,42,56,.55);display:none;align-items:center;justify-content:center;
+    z-index:50;padding:20px}
+  .overlay.show{display:flex}
+  .stampcard{background:var(--card);border-radius:26px;padding:36px 34px 30px;text-align:center;max-width:420px;width:100%;
+    box-shadow:var(--shadow);position:relative}
+  .bigseal{width:150px;height:150px;margin:6px auto 14px;border:5px solid var(--coral);border-radius:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--coral);
+    transform:rotate(-9deg);animation:slam .5s cubic-bezier(.2,1.6,.4,1)}
+  .bigseal .s1{font-size:15px;font-weight:900;letter-spacing:.3em}
+  .bigseal .s2{font-size:34px;font-weight:900;line-height:1.2}
+  .bigseal .s3{font-size:13px;font-weight:700;letter-spacing:.18em}
+  @keyframes slam{0%{transform:scale(2.4) rotate(6deg);opacity:0}60%{transform:scale(.94) rotate(-11deg);opacity:1}100%{transform:scale(1) rotate(-9deg)}}
+  @media (prefers-reduced-motion:reduce){.bigseal{animation:none}}
+  .stampcard h2{margin:4px 0 6px;font-size:26px;font-weight:900;color:var(--sea-deep)}
+  .stampcard p{margin:0 0 22px;color:var(--ink-soft);font-size:16px;line-height:1.7;font-weight:500}
+
+  /* ---------- end screen ---------- */
+  .summary-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+  @media (max-width:760px){.summary-cards{grid-template-columns:1fr 1fr}}
+  .scard{border-radius:18px;padding:16px 14px;border:2.5px solid var(--line);background:var(--foam)}
+  .scard .dir{font-size:13px;font-weight:900;letter-spacing:.2em;color:var(--sea)}
+  .scard b{display:block;font-size:19px;font-weight:900;margin:3px 0 5px;color:var(--sea-deep);line-height:1.4}
+  .scard span{font-size:14px;line-height:1.65;color:var(--ink-soft);font-weight:500}
+  .stats{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 18px}
+  .stat{background:var(--sea-soft);border-radius:16px;padding:12px 20px;text-align:center;min-width:118px}
+  .stat .n{font-size:30px;font-weight:900;color:var(--sea-deep);line-height:1.15}
+  .stat .t{font-size:13px;font-weight:700;color:var(--ink-soft)}
+  .reviewbox{border:2.5px dashed var(--warn);background:var(--warn-soft);border-radius:18px;padding:16px 20px;margin-bottom:22px}
+  .reviewbox.allclear{border:2.5px solid var(--good);background:var(--good-soft)}
+  .reviewbox b.head{display:block;font-size:17.5px;font-weight:900;margin-bottom:6px}
+  .reviewbox ul{margin:0;padding-left:22px;line-height:1.85;font-size:16px;font-weight:500}
+  .srcnote{margin-top:22px;font-size:13px;color:var(--ink-soft);font-weight:500;line-height:1.7}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+  .confetti i{position:absolute;top:-14px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="ttl"><small>五年級社會・4-2 沿海的利用</small>海岸闖關複習遊戲</div>
+    <div class="spacer"></div>
+    <div class="pill"><span class="lab">分數</span><span id="score">0</span></div>
+    <button class="iconbtn" id="soundBtn" aria-pressed="true">音效：開</button>
+  </div>
+
+  <div class="stage">
+    <!-- ===== map ===== -->
+    <aside class="mapcard" aria-label="闖關地圖">
+      <div class="mapbox" id="mapbox">
+        <svg viewBox="0 0 300 340" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <!-- sea -->
+          <rect x="0" y="0" width="300" height="340" rx="18" fill="var(--sea-soft)"/>
+          <!-- route -->
+          <path d="M70 196 C40 150 60 84 118 44 C168 10 226 30 240 92 C252 146 244 210 214 262 C196 294 160 316 128 306"
+                fill="none" stroke="var(--sea)" stroke-width="3.5" stroke-dasharray="2 9" stroke-linecap="round" opacity=".75"/>
+          <!-- Taiwan island (stylized) -->
+          <path d="M150 24 C190 28 212 62 216 110 C220 160 208 220 186 262 C168 296 148 316 136 312
+                   C120 307 104 262 96 210 C88 158 92 104 108 64 C120 36 132 22 150 24 Z"
+                fill="var(--sand)" stroke="var(--sea)" stroke-width="3" stroke-linejoin="round"/>
+          <!-- mountain spine -->
+          <path d="M158 60 C166 104 166 158 156 210 C150 240 144 266 140 284" fill="none"
+                stroke="var(--sea)" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+          <path d="M146 92 l10 -14 l10 14 M148 140 l10 -14 l10 14 M146 188 l10 -14 l10 14"
+                fill="none" stroke="var(--sea)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>
+          <!-- compass -->
+          <g transform="translate(268,34)" fill="var(--sea-deep)">
+            <path d="M0 -16 L5 4 L0 0 L-5 4 Z"/>
+            <text y="-20" text-anchor="middle" font-size="13" font-weight="900" fill="var(--sea-deep)">北</text>
+          </g>
+          <!-- waves deco -->
+          <g stroke="var(--sea)" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".5">
+            <path d="M22 70 q7 -7 14 0 q7 7 14 0"/>
+            <path d="M30 282 q7 -7 14 0 q7 7 14 0"/>
+            <path d="M238 300 q7 -7 14 0 q7 7 14 0"/>
+          </g>
+        </svg>
+        <div id="dotsLayer"></div>
+        <div class="boat" id="boat" aria-hidden="true">
+          <svg class="bob" viewBox="0 0 52 52">
+            <path d="M26 4 L26 30 L42 30 Z" fill="#ffffff" stroke="var(--sea-deep)" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M23 12 L23 30 L12 30 Z" fill="var(--coral-soft)" stroke="var(--sea-deep)" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M7 34 L45 34 L39 45 L14 45 Z" fill="var(--coral)" stroke="var(--sea-deep)" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="26" cy="39.5" r="2.6" fill="#fff"/>
+          </svg>
+        </div>
+      </div>
+      <div class="stamps" id="stamps"></div>
+      <p class="maphint">搭船環島一圈，四站集滿郵戳就完成複習！</p>
+    </aside>
+
+    <!-- ===== main panel ===== -->
+    <main class="panel" id="panel">
+      <!-- start -->
+      <section id="screen-start">
+        <span class="kicker">出發前先看玩法</span>
+        <h1 class="big">搭船環島，<br>把臺灣<span class="hl">四面海岸</span>複習一遍</h1>
+        <p class="lede">西部沙洲潟湖、北部岬角海灣、東部陡峭海岸、南部珊瑚礁——每一站 3 題，答完蓋一個郵戳。這不是考試，慢慢想沒關係。</p>
+        <div class="route-line" aria-label="闖關路線">
+          <span class="stop">西部・沙洲潟湖</span><span class="arr">→</span>
+          <span class="stop">北部・岬角海灣</span><span class="arr">→</span>
+          <span class="stop">東部・陡峭海岸</span><span class="arr">→</span>
+          <span class="stop">南部・珊瑚礁</span>
+        </div>
+        <div class="rules">
+          <div class="rule"><b>不計速度</b><span>分數看答得對不對，不看誰按得快。先讀完題目再選。</span></div>
+          <div class="rule"><b>答錯先給線索</b><span>第一次答錯不會公布答案，會給一句提示，讓你再想一次。</span></div>
+          <div class="rule"><b>錯題會再出現</b><span>答錯過的題目會在後面的關卡換個選項順序重現，答對才算真正過關。</span></div>
+        </div>
+        <button class="btn" id="startBtn">出發闖關</button>
+        <p class="srcnote">題目範圍：翰林版五上社會 4-2「沿海的利用為什麼呈現多元發展？」課本 p.86–89，共 12 題。</p>
+      </section>
+
+      <!-- question -->
+      <section id="screen-q" class="hidden">
+        <div class="qmeta">
+          <span class="kicker" id="qKicker">第一站・西部沙洲潟湖</span>
+          <span class="kicker retry hidden" id="retryTag">錯題重現・再挑戰一次</span>
+          <div class="dots" id="qDots" aria-label="答題進度"></div>
+        </div>
+        <p class="station-intro hidden" id="stationIntro"></p>
+        <p class="qtext" id="qText"></p>
+        <div class="opts" id="opts"></div>
+        <div class="feedback" id="feedback" role="status"></div>
+        <div class="nextrow" id="nextRow">
+          <button class="btn sea" id="nextBtn">下一題</button>
+        </div>
+      </section>
+
+      <!-- end -->
+      <section id="screen-end" class="hidden">
+        <span class="kicker">環島完成・四站郵戳集滿</span>
+        <h1 class="big">四面海岸，<span class="hl">四種利用方式</span></h1>
+        <div class="summary-cards">
+          <div class="scard"><span class="dir">西部</span><b>沙洲・潟湖</b><span>河川堆積形成，適合製鹽、養殖牡蠣與魚塭。</span></div>
+          <div class="scard"><span class="dir">北部</span><b>岬角・海灣</b><span>海岸曲折多天然良港，利於登陸、漁業與海運。</span></div>
+          <div class="scard"><span class="dir">東部</span><b>陡峭海岸</b><span>山脈屏障、較晚開發，保留自然生態，階地開梯田。</span></div>
+          <div class="scard"><span class="dir">南部</span><b>珊瑚礁海岸</b><span>溫暖乾淨的海水養出珊瑚礁，發展觀光體驗。</span></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="n" id="stScore">0</div><div class="t">總分</div></div>
+          <div class="stat"><div class="n" id="stFirst">0 / 12</div><div class="t">一次答對</div></div>
+          <div class="stat"><div class="n" id="stHint">0</div><div class="t">靠線索答對</div></div>
+          <div class="stat"><div class="n" id="stStars">☆☆☆</div><div class="t">海岸小達人星等</div></div>
+        </div>
+        <div class="reviewbox" id="reviewBox"></div>
+        <button class="btn" id="againBtn">再環島一次</button>
+        <p class="srcnote">小考前想一想：每一面海岸的地形，怎樣影響了人們利用海岸的方式？</p>
+      </section>
+
+      <div class="waves" aria-hidden="true">
+        <svg viewBox="0 0 1200 44" preserveAspectRatio="none">
+          <path d="M0 26 Q75 8 150 26 T300 26 T450 26 T600 26 T750 26 T900 26 T1050 26 T1200 26 L1200 44 L0 44 Z" fill="var(--sea-soft)"/>
+        </svg>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- stamp overlay -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="stampcard">
+    <div class="bigseal"><span class="s1">海岸郵戳</span><span class="s2" id="sealWord">西部</span><span class="s3" id="sealSub">沙洲・潟湖</span></div>
+    <h2 id="stampTitle">西部站過關！</h2>
+    <p id="stampText"></p>
+    <button class="btn" id="stampBtn">繼續航行</button>
+  </div>
+</div>
+
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+"use strict";
+/* ===== 題目：翰林五上社會 4-2 複習題 12 題（題幹與選項照用，順序依四站安排） ===== */
+var STATIONS = [
+  { id:"west",  name:"西部", title:"西部沙洲潟湖", seal:"沙洲・潟湖", x:23, y:58, labelDx:0, labelDy:24,
+    intro:"船從西部出發！這裡的海岸平緩，河川帶來泥沙，堆出了沙洲和潟湖。",
+    done:"西部站完成：沙洲潟湖是河川堆積的傑作，人們在這裡製鹽、養牡蠣。下一站往北航行！" },
+  { id:"north", name:"北部", title:"北部岬角海灣", seal:"岬角・海灣", x:40, y:13, labelDx:-6, labelDy:-34,
+    intro:"船來到北部！海岸線凹凹凸凸，岬角和海灣交錯，是天然的好港口。",
+    done:"北部站完成：岬角海灣讓船有地方停靠，漁業和海運都方便。下一站沿著東海岸往南！" },
+  { id:"east",  name:"東部", title:"東部陡峭海岸", seal:"陡峭海岸", x:80, y:47, labelDx:0, labelDy:24,
+    intro:"船沿著東海岸航行，山直接陡降到海邊，清水斷崖就在這一帶。",
+    done:"東部站完成：陡峭海岸與山脈屏障讓這裡較晚開發，保留了許多自然生態。最後一站往南！" },
+  { id:"south", name:"南部", title:"南部珊瑚礁", seal:"珊瑚礁", x:43, y:90, labelDx:-72, labelDy:-9,
+    intro:"最後一站來到溫暖的南部，珊瑚在乾淨的海水裡慢慢長成珊瑚礁海岸。",
+    done:"南部站完成：溫暖乾淨的海水養出珊瑚礁，海岸也成了大家體驗大自然的地方。" }
+];
+
+/* q: 題幹, opts: 選項（原順序）, ans: 正確選項索引, hint: 線索, why: 解析, concept: 概念標籤, station: 站別 */
+var QUESTIONS = [
+  { station:0, concept:"西部沙洲、潟湖的成因（河川堆積）",
+    q:"臺灣西部海岸常見沙洲、潟湖，主要是河川在出海口的什麼作用形成的？",
+    opts:["侵蝕","堆積","擠壓","溶解"], ans:1,
+    hint:"想一想：河川把泥沙一路帶到出海口，水流變慢之後，泥沙會沉下來，還是被沖走？",
+    why:"河川在出海口流速變慢，帶來的泥沙沉積下來，久而久之堆積成沙洲，沙洲與陸地之間就形成潟湖。" },
+  { station:0, concept:"西部海岸的利用方式（製鹽、養殖、登陸）",
+    q:"早期移民在西部海岸利用海岸地形從事的活動，不包括下列何者？",
+    opts:["製鹽","養殖牡蠣","以小型船舶停靠登陸","開採珊瑚礁石灰岩"], ans:3,
+    hint:"西部是沙洲、潟湖地形。想一想：珊瑚礁石灰岩出現在臺灣哪一面的海岸？",
+    why:"珊瑚礁在南部海岸，開採珊瑚礁石灰岩不是西部海岸的活動；西部靠沙洲潟湖製鹽、養殖牡蠣，也讓小型船舶停靠登陸。" },
+  { station:0, concept:"潟湖鹹淡水交互作用與牡蠣養殖",
+    q:"臺南市北門潟湖的蚵架牡蠣品質佳，原因是潟湖有什麼環境特色？",
+    opts:["鹹水與淡水交互作用","水溫全年冰冷","完全沒有海水進入","水流湍急"], ans:0,
+    hint:"潟湖一邊連著河口、一邊連著大海，兩種不同的水會在這裡混合喔。",
+    why:"潟湖裡河川的淡水與海水交互作用，帶來豐富養分，牡蠣長得特別好。" },
+
+  { station:1, concept:"北部曲折海岸與天然良港的幫助",
+    q:"臺灣北部海岸線曲折、天然良港多，對早期發展最直接的幫助是？",
+    opts:["方便移民登陸，並有利漁業及海運","形成大片沙洲養殖","產生珊瑚礁海岸","形成梯田"], ans:0,
+    hint:"海岸凹凹凸凸，船容易找到靠岸停泊的地方，這對早期搭船來的人有什麼幫助？",
+    why:"北部曲折的海岸形成天然良港，方便移民登陸，也有利於漁業與海運發展。" },
+  { station:1, concept:"岬角與海灣的定義",
+    q:"海岸尖端突出的部分稱為岬角，凹進去的地方稱為？",
+    opts:["沙洲","潟湖","海灣","魚塭"], ans:2,
+    hint:"凸出去的是岬角，凹進來、像懷抱一樣的地方，名字裡有一個「灣」字喔。",
+    why:"海岸凸出的尖端叫岬角，凹進去的地方叫海灣，兩者交錯形成北部曲折的海岸。" },
+  { station:1, concept:"野柳地質公園與觀光資源",
+    q:"新北市萬里區野柳地質公園豐富了當地的什麼資源？",
+    opts:["漁業資源","觀光資源","製鹽資源","礦產資源"], ans:1,
+    hint:"野柳有女王頭等奇形怪狀的岩石，遊客專程來看風景，這是哪一種資源？",
+    why:"野柳的奇岩地景吸引遊客參觀，豐富了當地的觀光資源。" },
+
+  { station:2, concept:"東部陡峭海岸較晚開發、保留生態",
+    q:"臺灣東部海岸陡峭、又有山脈作為天然屏障，造成的結果是？",
+    opts:["最早被外來移民開發","與西部交流容易","較晚開發，保留許多自然生態與環境","形成許多潟湖"], ans:2,
+    hint:"山脈擋在中間、交通不方便，開發的時間會比較早還是比較晚？自然環境又會怎樣？",
+    why:"東部海岸陡峭又有山脈屏障，交通不便、較晚開發，因此保留了許多自然生態與環境。" },
+  { station:2, concept:"清水斷崖與東部陡峭海岸特徵",
+    q:"花蓮縣清水斷崖可以看出東部海岸的什麼特徵？",
+    opts:["平緩的沙岸","陡峭的海岸線","曲折的天然良港","珊瑚礁地形"], ans:1,
+    hint:"「斷崖」兩個字就是線索：山直接陡降到海邊，是平緩還是陡峭？",
+    why:"清水斷崖山勢陡降入海，正是東部陡峭海岸線的代表。" },
+  { station:2, concept:"東部海岸階地開墾梯田",
+    q:"花蓮縣豐濱鄉居民在沿岸被抬升的階地上開墾什麼，來充分利用土地資源？",
+    opts:["魚塭","鹽田","梯田","埤塘"], ans:2,
+    hint:"階地像一階一階的平台，順著地形一層一層開墾的田，叫什麼田？",
+    why:"居民在被抬升的海岸階地上順著地形開墾梯田，充分利用土地資源。" },
+
+  { station:3, concept:"南部珊瑚礁海岸的形成條件",
+    q:"臺灣南部形成珊瑚礁海岸的主要自然條件是？",
+    opts:["寒冷的海水","溫暖乾淨的海水，適合珊瑚生長","河川大量堆積","山脈阻擋海風"], ans:1,
+    hint:"珊瑚是活的生物，喜歡溫暖又清澈的海水。南部海水有什麼特色？",
+    why:"南部海水溫暖乾淨，適合珊瑚生長，珊瑚逐漸累積形成珊瑚礁海岸。" },
+  { station:3, concept:"海岸觀光區的設置目的",
+    q:"政府將適合的海岸區域開發成觀光區，主要目的是？",
+    opts:["作為民眾體驗大自然的場所","擴大製鹽產量","取代所有漁港","填平潟湖"], ans:0,
+    hint:"把海岸整理成觀光區，是希望民眾來這裡做什麼？",
+    why:"海岸觀光區讓民眾有機會親近、體驗大自然，認識海岸環境。" },
+  { station:3, concept:"岬角海灣利於發展港口的原因（總複習）",
+    q:"岬角與海灣的地形為什麼利於發展成港口？",
+    opts:["可以躲避風雨","海水鹽分最高","完全沒有波浪以外的水流","土地最肥沃"], ans:0,
+    hint:"回想北部站：船停在凹進去的海灣裡，最怕的風浪會被什麼擋住？",
+    why:"海灣凹進陸地、岬角突出遮擋，船隻停泊時可以躲避風雨，所以利於發展成港口。" }
+];
+
+/* ===== state ===== */
+var state = null;
+function freshState(){
+  return {
+    queue: QUESTIONS.map(function(_,i){ return {qi:i, retry:false, retries:0}; }),
+    pos: 0, score: 0,
+    attempts: 0,            /* attempts on current question */
+    firstTry: 0, hintWin: 0, mainDone: 0,
+    stationMainDone: [0,0,0,0], stampsGot: [false,false,false,false],
+    reviewConcepts: [],     /* concepts still shaky at the end */
+    pendingStamp: -1, sound: true, locked: false
+  };
+}
+state = freshState();
+
+var $ = function(id){ return document.getElementById(id); };
+var KEYS = ["A","B","C","D"];
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+/* ===== sound (tiny WebAudio blips, resumed on tap) ===== */
+var audioCtx = null;
+function beep(freqs, dur){
+  if(!state.sound) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime;
+    freqs.forEach(function(f,i){
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.12, t + i*dur);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i*dur + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t + i*dur); o.stop(t + i*dur + dur + 0.02);
+    });
+  }catch(e){}
+}
+$("soundBtn").addEventListener("click", function(){
+  state.sound = !state.sound;
+  this.textContent = state.sound ? "音效：開" : "音效：關";
+  this.setAttribute("aria-pressed", state.sound ? "true" : "false");
+  if(state.sound) beep([660,880], .12);
+});
+
+/* ===== map rendering ===== */
+function buildMap(){
+  var layer = $("dotsLayer"), html = "";
+  STATIONS.forEach(function(s,i){
+    html += '<div class="station-dot" id="dot'+i+'" style="left:'+s.x+'%;top:'+s.y+'%">'+(i+1)+'</div>';
+    html += '<div class="station-name" style="left:calc('+s.x+'% + '+s.labelDx+'px);top:calc('+s.y+'% + '+s.labelDy+'px)">'+s.name+'・'+s.seal+'</div>';
+  });
+  layer.innerHTML = html;
+  var st = "";
+  STATIONS.forEach(function(s,i){
+    st += '<div class="stamp" id="stamp'+i+'"><span class="seal">'+s.name+'</span>'+s.seal+'</div>';
+  });
+  $("stamps").innerHTML = st;
+}
+function moveBoat(stationIdx){
+  var s = STATIONS[stationIdx];
+  var boat = $("boat");
+  boat.style.left = "calc("+s.x+"% - 34px)";
+  boat.style.top  = "calc("+s.y+"% - 6px)";
+  STATIONS.forEach(function(_,i){
+    var d = $("dot"+i);
+    d.classList.toggle("now", i === stationIdx && !state.stampsGot[i]);
+    d.classList.toggle("done", state.stampsGot[i]);
+    d.textContent = state.stampsGot[i] ? "✓" : String(i+1);
+  });
+}
+function refreshStamps(){
+  STATIONS.forEach(function(_,i){ $("stamp"+i).classList.toggle("got", state.stampsGot[i]); });
+}
+
+/* ===== confetti ===== */
+function confetti(n){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var box = $("confetti"), colors = ["#f2604c","#0b6e8c","#f2c14e","#1d9e75","#7cc7de"];
+  for(var i=0;i<n;i++){
+    var p = document.createElement("i");
+    p.style.left = (Math.random()*100) + "vw";
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (1.6 + Math.random()*1.4) + "s";
+    p.style.animationDelay = (Math.random()*0.35) + "s";
+    box.appendChild(p);
+    (function(el){ setTimeout(function(){ el.remove(); }, 3600); })(p);
+  }
+}
+
+/* ===== game flow ===== */
+function show(screen){
+  ["screen-start","screen-q","screen-end"].forEach(function(id){
+    $(id).classList.toggle("hidden", id !== screen);
+  });
+}
+function setScore(){ $("score").textContent = state.score; }
+
+function renderDots(){
+  var html = "";
+  for(var i=0;i<12;i++){
+    var cls = i < state.mainDone ? "on" : (i === state.mainDone ? "cur" : "");
+    html += '<i class="'+cls+'"></i>';
+  }
+  $("qDots").innerHTML = html;
+}
+
+var current = null; /* {item, q, order:[optIdx...]} */
+function nextQuestion(){
+  if(state.pos >= state.queue.length){ endGame(); return; }
+  var item = state.queue[state.pos];
+  var q = QUESTIONS[item.qi];
+  state.attempts = 0; state.locked = false;
+  current = { item:item, q:q, order: shuffle([0,1,2,3]) };
+
+  var st = STATIONS[q.station];
+  moveBoat(q.station);
+  $("qKicker").textContent = "第" + ["一","二","三","四"][q.station] + "站・" + st.title +
+    (item.retry ? "" : "（第 " + (state.mainDone+1) + " / 12 題）");
+  $("retryTag").classList.toggle("hidden", !item.retry);
+
+  /* station intro on first main question of each station */
+  var intro = $("stationIntro");
+  if(!item.retry && state.stationMainDone[q.station] === 0){
+    intro.textContent = st.intro; intro.classList.remove("hidden");
+  } else intro.classList.add("hidden");
+
+  $("qText").textContent = q.q;
+  var optsHtml = "";
+  current.order.forEach(function(optIdx, i){
+    optsHtml += '<button class="opt" data-opt="'+optIdx+'"><span class="key">'+KEYS[i]+'</span><span>'+q.opts[optIdx]+'</span></button>';
+  });
+  $("opts").innerHTML = optsHtml;
+  Array.prototype.forEach.call($("opts").children, function(btn){
+    btn.addEventListener("click", function(){ answer(parseInt(btn.dataset.opt,10), btn); });
+  });
+  $("feedback").className = "feedback"; $("feedback").innerHTML = "";
+  $("nextRow").classList.remove("show");
+  renderDots();
+  show("screen-q");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function feedback(kind, head, body){
+  var f = $("feedback");
+  f.className = "feedback show " + kind;
+  f.innerHTML = '<b class="head">'+head+'</b>' + body;
+}
+function lockOptions(markRight){
+  Array.prototype.forEach.call($("opts").children, function(btn){
+    btn.disabled = true;
+    if(markRight && parseInt(btn.dataset.opt,10) === current.q.ans) btn.classList.add("right");
+  });
+}
+
+function answer(optIdx, btn){
+  if(state.locked) return;
+  var q = current.q, item = current.item;
+  if(optIdx === q.ans){
+    state.locked = true;
+    btn.classList.add("right");
+    lockOptions(false); btn.disabled = true; btn.style.opacity = "1";
+    var pts, head;
+    if(state.attempts === 0){
+      pts = item.retry ? 30 : 100;
+      head = item.retry ? "這次答對了，錯題過關！" : "答對了！";
+      if(!item.retry) state.firstTry++;
+    } else {
+      pts = item.retry ? 10 : 50;
+      head = "靠著線索想出來了，很棒！";
+      if(!item.retry) state.hintWin++;
+    }
+    state.score += pts; setScore();
+    beep([659,880,1175], .13); confetti(item.retry ? 26 : 16);
+    feedback("good", head + ' <span class="pts">+' + pts + ' 分</span>', q.why);
+    resolve(item, true);
+  } else {
+    state.attempts++;
+    btn.classList.add("wrong"); btn.disabled = true;
+    beep([220,185], .16);
+    if(state.attempts === 1){
+      /* first wrong: hint only, answer again */
+      feedback("hint", "還差一點，先看線索再想一次", "線索：" + q.hint);
+      scheduleRetry(item);
+    } else {
+      /* second wrong: reveal answer + explanation */
+      state.locked = true;
+      lockOptions(true);
+      feedback("reveal", "正確答案是「" + q.opts[q.ans] + "」", q.why +
+        (item.retries < 2 ? "<br>這題會在後面再出現一次，到時候再挑戰看看。" : "<br>這個概念先記下來，結尾會整理給你複習。"));
+      if(item.retries >= 2 && state.reviewConcepts.indexOf(q.concept) === -1)
+        state.reviewConcepts.push(q.concept);
+      resolve(item, false);
+    }
+  }
+}
+
+/* wrong-ever questions reappear later with reshuffled options */
+function scheduleRetry(item){
+  if(item.scheduled) return;
+  item.scheduled = true;
+  if(item.retries >= 2) return;
+  var insertAt = Math.min(state.pos + 4, state.queue.length);
+  state.queue.splice(insertAt, 0, { qi:item.qi, retry:true, retries:item.retries + 1 });
+}
+
+function resolve(item, correct){
+  if(!item.retry){
+    state.mainDone++;
+    var stIdx = current.q.station;
+    state.stationMainDone[stIdx]++;
+    if(state.stationMainDone[stIdx] === 3 && !state.stampsGot[stIdx]){
+      state.stampsGot[stIdx] = true;
+      state.pendingStamp = stIdx;
+    }
+  } else if(!correct && item.retries < 2){
+    /* failed a retry too: it was already rescheduled by scheduleRetry on first wrong */
+  }
+  renderDots();
+  var last = state.pos + 1 >= state.queue.length && state.pendingStamp === -1;
+  $("nextBtn").textContent = last ? "看環島成果" : "下一題";
+  $("nextRow").classList.add("show");
+}
+
+$("nextBtn").addEventListener("click", function(){
+  state.pos++;
+  if(state.pendingStamp >= 0){
+    var idx = state.pendingStamp; state.pendingStamp = -1;
+    showStamp(idx);
+  } else nextQuestion();
+});
+
+function showStamp(idx){
+  var s = STATIONS[idx];
+  refreshStamps(); moveBoat(idx);
+  $("sealWord").textContent = s.name;
+  $("sealSub").textContent = s.seal;
+  $("stampTitle").textContent = s.name + "站過關，郵戳到手！";
+  $("stampText").textContent = s.done;
+  $("stampBtn").textContent = idx === 3 ? "看環島成果" : "繼續航行";
+  $("overlay").classList.add("show");
+  beep([523,659,784,1047], .14); confetti(46);
+  $("stampBtn").focus();
+}
+$("stampBtn").addEventListener("click", function(){
+  $("overlay").classList.remove("show");
+  nextQuestion();
+});
+
+function endGame(){
+  show("screen-end");
+  moveBoat(3); refreshStamps();
+  $("stScore").textContent = state.score;
+  $("stFirst").textContent = state.firstTry + " / 12";
+  $("stHint").textContent = state.hintWin;
+  var stars = state.firstTry >= 10 ? 3 : state.firstTry >= 7 ? 2 : 1;
+  $("stStars").textContent = "★★★".slice(0,stars) + "☆☆☆".slice(0,3-stars);
+  var box = $("reviewBox");
+  if(state.reviewConcepts.length === 0){
+    box.className = "reviewbox allclear";
+    box.innerHTML = '<b class="head">需要再複習的概念：沒有，全部過關！</b>' +
+      "四面海岸的地形和利用方式都掌握住了，小考前再默念一次「四面海岸，四種利用方式」就好。";
+  } else {
+    box.className = "reviewbox";
+    var lis = state.reviewConcepts.map(function(c){ return "<li>"+c+"</li>"; }).join("");
+    box.innerHTML = '<b class="head">需要再複習的概念（回課本 p.86–89 看一看）</b><ul>' + lis + "</ul>";
+  }
+  beep([523,659,784,1047,1319], .15); confetti(70);
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function startGame(){
+  var keepSound = state.sound;
+  state = freshState(); state.sound = keepSound;
+  setScore(); refreshStamps(); moveBoat(0);
+  beep([523,784], .12);
+  nextQuestion();
+}
+$("startBtn").addEventListener("click", startGame);
+$("againBtn").addEventListener("click", startGame);
+
+/* init */
+buildMap(); refreshStamps(); moveBoat(0); setScore();
+</script>
+</body>
+</html>
